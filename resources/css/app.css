@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --color-primary: #0064e0;
+    --color-primary-deep: #0457cb;
+    --color-primary-soft: #0091ff;
+    --color-ink-button: #000000;
+    --color-ink-deep: #0a1317;
+    --color-ink: #1c1e21;
+    --color-surface-soft: #f1f4f7;
+    --color-hairline: #ced0d4;
+    --color-hairline-soft: #dee3e9;
+    --color-charcoal: #444950;
+    --color-steel: #5d6c7b;
+    --color-stone: #8595a4;
+    
+    --color-success-bg: #31a24c;
+    --color-attention-bg: #f2a918;
+    --color-critical-bg: #e41e3f;
+
+    --radius-xxxl: 32px;
+    --radius-xxl: 24px;
+    --radius-xl: 16px;
+    --radius-lg: 8px;
+    --radius-md: 6px;
+    --radius-sm: 4px;
+
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
