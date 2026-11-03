@@ -7,6 +7,7 @@ use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -156,7 +157,7 @@ class DashboardController extends Controller
             return [
                 'id' => $item->id,
                 'name' => $item->name,
-                'image' => $item->image,
+                'image' => $item->image ? Storage::url($item->image) : null,
                 'qty_sold' => intval($item->qty_sold),
                 'total_revenue' => floatval($item->total_revenue)
             ];

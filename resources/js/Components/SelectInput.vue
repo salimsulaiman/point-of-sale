@@ -1,61 +1,46 @@
 <template>
   <div class="flex flex-col gap-1.5 w-full relative" ref="selectRef">
-    <label v-if="label" :for="id" class="font-sans font-bold text-xs text-charcoal uppercase tracking-wider">
+    <label v-if="label" :for="id" class="text-xs font-medium text-steel">
       {{ label }}
     </label>
 
     <div class="relative w-full">
-      <!-- Trigger Button -->
-      <button
-        :id="id"
-        type="button"
-        :disabled="disabled"
-        @click="toggleDropdown"
-        class="w-full h-11 px-4 pr-10 font-sans text-xs text-ink bg-white border border-hairline rounded-lg transition-all duration-150 flex items-center justify-between text-left focus:outline-none focus:border-2 focus:border-ink-deep disabled:opacity-50 disabled:bg-surface-soft select-none cursor-pointer"
+      <button :id="id" type="button" :disabled="disabled" @click="toggleDropdown"
+        class="w-full h-9 pl-3 pr-9 text-xs bg-surface-soft rounded-lg transition-all duration-150 flex items-center justify-between text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-deep/15 hover:bg-surface-soft/60 disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer"
         :class="[
-          isOpen ? 'border-2 border-ink-deep ring-2 ring-ink-deep/5' : '',
-          error ? 'border-critical-bg focus:border-critical-bg' : ''
-        ]"
-      >
-        <span :class="!selectedLabel ? 'text-stone' : 'font-semibold text-ink-deep'">
+          isOpen ? 'ring-2 ring-ink-deep/15' : '',
+          error ? 'ring-2 ring-critical-bg/30 bg-critical-bg/5' : ''
+        ]">
+        <span class="truncate" :class="!selectedLabel ? 'text-stone' : 'font-medium text-ink-deep'">
           {{ selectedLabel || placeholder }}
         </span>
-        <ChevronDownIcon 
-          class="h-4 w-4 text-stone shrink-0 transition-transform duration-200"
-          :class="{ 'rotate-180 text-ink-deep': isOpen }"
-          stroke-width="2.5"
-        />
+        <ChevronDownIcon
+          class="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone shrink-0 stroke-2 transition-transform duration-200"
+          :class="isOpen ? 'rotate-180 text-ink-deep' : ''" />
       </button>
 
-      <!-- Dropdown Popover List -->
       <transition name="dropdown-fade">
-        <ul
-          v-if="isOpen"
-          class="absolute left-0 right-0 z-50 mt-1.5 bg-white border border-hairline-soft rounded-lg shadow-lg overflow-y-auto max-h-60 py-1"
-        >
-          <li
-            v-if="normalizedOptions.length"
-            v-for="option in normalizedOptions"
-            :key="option.value"
-            @click="selectOption(option)"
-            class="px-4 py-3 font-sans text-xs font-bold text-charcoal hover:bg-surface-soft/60 hover:text-ink-deep flex items-center justify-between cursor-pointer select-none transition-colors"
-            :class="{ 'bg-ink-deep/5 text-ink-deep': option.value === modelValue }"
-          >
-            <span>{{ option.label }}</span>
-            <CheckIcon 
-              v-if="option.value === modelValue"
-              class="h-4 w-4 text-ink-deep shrink-0" 
-              stroke-width="3"
-            />
-          </li>
-          <li v-else class="px-4 py-3 font-sans text-xs font-medium text-stone">
+        <ul v-if="isOpen"
+          class="absolute left-0 right-0 z-50 mt-1.5 bg-white rounded-xl shadow-lg shadow-ink-deep/10 overflow-y-auto max-h-56 p-1 flex flex-col gap-0.5">
+          <template v-if="normalizedOptions.length">
+            <li v-for="option in normalizedOptions" :key="option.value" @click="selectOption(option)"
+              class="px-2.5 h-8 rounded-md text-xs font-medium flex items-center justify-between gap-2 cursor-pointer select-none transition-colors"
+              :class="option.value === modelValue
+                ? 'bg-surface-soft text-ink-deep'
+                : 'text-steel hover:bg-surface-soft/70 hover:text-ink-deep'">
+              <span class="truncate">{{ option.label }}</span>
+              <CheckIcon v-if="option.value === modelValue" class="h-3.5 w-3.5 text-ink-deep shrink-0 stroke-2" />
+            </li>
+          </template>
+          <li v-else class="px-2.5 h-8 flex items-center text-xs font-medium text-stone">
             {{ emptyText }}
           </li>
         </ul>
       </transition>
     </div>
 
-    <span v-if="error" class="font-sans text-xs text-critical-bg mt-0.5 font-semibold">
+    <span v-if="error" class="text-[11px] text-critical-bg font-medium flex items-center gap-1">
+      <ExclamationCircleIcon class="h-3.5 w-3.5 shrink-0 stroke-[1.5]" />
       {{ error }}
     </span>
   </div>
@@ -63,7 +48,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { ChevronDownIcon, CheckIcon } from '@heroicons/vue/24/outline';
+import { ChevronDownIcon, CheckIcon, ExclamationCircleIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
   modelValue: {
@@ -159,6 +144,7 @@ onUnmounted(() => {
 .dropdown-fade-leave-active {
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
+
 .dropdown-fade-enter-from,
 .dropdown-fade-leave-to {
   opacity: 0;

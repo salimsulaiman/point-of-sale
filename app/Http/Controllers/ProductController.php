@@ -7,6 +7,7 @@ use App\Models\Attribute;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -53,7 +54,7 @@ class ProductController extends Controller
                 'name' => $product->name,
                 'description' => $product->description,
                 'base_price' => floatval($product->base_price),
-                'image' => $product->image,
+                'image_url' => $product->image ? Storage::url($product->image) : null,
                 'is_available' => (bool)$product->is_available,
                 'variants' => array_values($groupedAttributes),
                 'created_at' => $product->created_at,
@@ -103,18 +104,24 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'base_price' => 'required|numeric|min:0',
-            'image' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', // diubah: dari string jadi file gambar
             'is_available' => 'boolean',
             'attribute_option_ids' => 'nullable|array',
             'attribute_option_ids.*' => 'exists:attribute_options,id',
         ]);
+
+        // Simpan gambar ke storage/app/public/products
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('products', 'public');
+        }
 
         $product = Product::create([
             'category_id' => $validated['category_id'],
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'base_price' => $validated['base_price'],
-            'image' => $validated['image'] ?? null,
+            'image' => $imagePath, // contoh: products/abc123.jpg
             'is_available' => $validated['is_available'] ?? true,
         ]);
 
@@ -128,10 +135,12 @@ class ProductController extends Controller
     /**
      * Show the form for editing the specified product.
      */
+
     public function edit($id)
     {
         $product = Product::with(['category', 'attributeOptions.attribute'])->findOrFail($id);
         $categories = Category::all();
+
         $attributes = Attribute::with('options')->get()->map(function ($attr) {
             return [
                 'id' => $attr->id,
@@ -141,9 +150,9 @@ class ProductController extends Controller
                         'id' => $opt->id,
                         'attribute_id' => $opt->attribute_id,
                         'option_value' => $opt->option_value,
-                        'additional_price' => floatval($opt->additional_price)
+                        'additional_price' => floatval($opt->additional_price),
                     ];
-                })
+                }),
             ];
         });
 
@@ -154,10 +163,11 @@ class ProductController extends Controller
             'description' => $product->description,
             'base_price' => floatval($product->base_price),
             'image' => $product->image,
-            'is_available' => (bool)$product->is_available,
+            'image_url' => $product->image ? Storage::url($product->image) : null,
+            'is_available' => (bool) $product->is_available,
             'attribute_options' => $product->attributeOptions->map(function ($opt) {
                 return ['id' => $opt->id];
-            })
+            }),
         ];
 
         return Inertia::render('Admin/Products/Form', [
@@ -179,11 +189,20 @@ class ProductController extends Controller
             'name' => 'sometimes|required|string|max:255',
             'description' => 'nullable|string',
             'base_price' => 'sometimes|required|numeric|min:0',
-            'image' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_available' => 'boolean',
             'attribute_option_ids' => 'nullable|array',
             'attribute_option_ids.*' => 'exists:attribute_options,id',
         ]);
+
+        if ($request->hasFile('image')) {
+            if ($product->image) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        } else {
+            unset($validated['image']);
+        }
 
         $product->update(array_diff_key($validated, ['attribute_option_ids' => 1]));
 

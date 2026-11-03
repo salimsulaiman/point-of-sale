@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Table;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class POSController extends Controller
@@ -38,7 +39,7 @@ class POSController extends Controller
                 'name' => $product->name,
                 'description' => $product->description,
                 'base_price' => floatval($product->base_price),
-                'image' => $product->image,
+                'image_url' => $product->image ? Storage::url($product->image) : null,
                 'is_available' => (bool)$product->is_available,
                 'variants' => array_values($groupedAttributes),
                 'created_at' => $product->created_at,

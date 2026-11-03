@@ -1,27 +1,21 @@
 <template>
   <div class="flex flex-col gap-1.5 w-full">
-    <label v-if="label" :for="id" class="font-sans font-bold text-xs text-charcoal uppercase tracking-wider">
+    <label v-if="label" :for="id" class="text-xs font-medium text-steel">
       {{ label }}
     </label>
-    <input
-      :id="id"
-      :type="type"
-      :value="modelValue"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      class="w-full h-11 px-4 font-sans text-sm text-ink bg-white border border-hairline rounded-lg transition-all duration-150 focus:outline-none focus:border-2 focus:border-primary disabled:opacity-50 disabled:bg-surface-soft placeholder:text-stone"
-      :class="[
-        error ? 'border-critical-bg focus:border-critical-bg' : ''
-      ]"
-      @input="$emit('update:modelValue', $event.target.value)"
-    />
-    <span v-if="error" class="font-sans text-xs text-critical-bg mt-0.5 font-semibold">
+    <input :id="id" :type="type" :value="modelValue" :placeholder="placeholder" :disabled="disabled"
+      class="w-full h-9 px-3 text-xs text-ink-deep bg-surface-soft rounded-lg transition-all duration-150 hover:bg-surface-soft/60 focus:outline-none focus:bg-surface-soft/60 focus:ring-2 focus:ring-ink-deep/15 disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-stone"
+      :class="error ? 'ring-2 ring-critical-bg/30 bg-critical-bg/5 focus:ring-critical-bg/30' : ''"
+      @input="$emit('update:modelValue', $event.target.value)" />
+    <span v-if="error" class="text-[11px] text-critical-bg font-medium flex items-center gap-1">
+      <ExclamationCircleIcon class="h-3.5 w-3.5 shrink-0 stroke-[1.5]" />
       {{ error }}
     </span>
   </div>
 </template>
 
 <script setup>
+import { ExclamationCircleIcon } from '@heroicons/vue/24/outline'
 defineProps({
   modelValue: {
     type: [String, Number],

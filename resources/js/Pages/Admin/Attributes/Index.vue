@@ -1,80 +1,89 @@
 <template>
   <AdminLayout title="Manage Variants">
-    <div class="flex flex-col gap-6">
-      
-      <!-- Toolbar -->
-      <div class="bg-white rounded-xl border border-hairline-soft p-5 flex justify-between items-center">
-        <span class="text-xs font-bold text-charcoal">Total: {{ attributes.length }} Attributes</span>
-        <Button variant="primary" size="sm" @click="openCreateAttrModal">
-          Add Variant Attribute
-        </Button>
-      </div>
-
-      <!-- Attributes Table -->
-      <div class="bg-white rounded-xl border border-hairline-soft overflow-hidden shadow-sm">
-        <div v-if="isLoading" class="p-8 flex flex-col gap-4">
-          <div v-for="n in 3" :key="n" class="h-12 bg-surface-soft/60 rounded-xl animate-pulse"></div>
+    <div class="flex flex-col gap-4">
+      <div class="bg-white rounded-xl p-4 flex justify-between items-center gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="h-8 w-8 rounded-lg bg-surface-soft text-steel flex items-center justify-center shrink-0">
+            <AdjustmentsHorizontalIcon class="h-4 w-4 stroke-[1.5]" />
+          </div>
+          <div class="leading-tight min-w-0">
+            <h3 class="text-[13px] font-semibold text-ink-deep">Variant attributes</h3>
+            <p class="text-[11px] text-steel mt-0.5">{{ attributes.length }} registered</p>
+          </div>
         </div>
 
-        <div v-else-if="attributes.length === 0" class="py-20 text-center text-stone flex flex-col gap-3 items-center justify-center">
-          <svg class="h-12 w-12 text-stone/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-          <span class="text-sm font-semibold">No attributes configured</span>
+        <button @click="openCreateAttrModal"
+          class="h-9 px-3.5 rounded-lg bg-ink-deep hover:bg-charcoal text-white text-xs font-medium flex items-center gap-1.5 select-none cursor-pointer transition-colors duration-150 shrink-0">
+          <PlusIcon class="h-3.5 w-3.5 stroke-2" />
+          <span>Add attribute</span>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 overflow-hidden">
+        <div v-if="isLoading" class="flex flex-col gap-2">
+          <div v-for="n in 3" :key="n" class="h-14 bg-surface-soft/70 rounded-lg animate-pulse"></div>
+        </div>
+
+        <div v-else-if="attributes.length === 0"
+          class="py-16 text-center text-stone flex flex-col gap-2 items-center justify-center">
+          <AdjustmentsHorizontalIcon class="h-8 w-8 text-stone/50 stroke-[1.5]" />
+          <span class="text-xs font-medium">No attributes configured</span>
+          <span class="text-[11px] text-stone/80">Add an attribute such as Size or Sugar level</span>
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-separate border-spacing-y-1">
             <thead>
-              <tr class="border-b border-hairline-soft bg-surface-soft/40 text-[10px] text-charcoal font-bold uppercase tracking-wider">
-                <th class="px-6 py-4">Attribute Name</th>
-                <th class="px-6 py-4">Configured Options</th>
-                <th class="px-6 py-4 text-center">Action</th>
+              <tr class="text-stone text-[11px] font-medium">
+                <th class="px-3 py-2 font-medium">Attribute name</th>
+                <th class="px-3 py-2 font-medium">Configured options</th>
+                <th class="px-3 py-2 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-hairline-soft text-xs text-ink">
-              <tr 
-                v-for="attr in attributes" 
-                :key="attr.id"
-                class="hover:bg-surface-soft/20 transition-colors"
-              >
-                <td class="px-6 py-4 font-bold text-ink-deep">{{ attr.name }}</td>
-                <td class="px-6 py-4">
-                  <div class="flex flex-wrap gap-1.5">
-                    <span 
-                      v-for="opt in attr.options" 
-                      :key="opt.id"
-                      class="px-2.5 py-1 bg-surface-soft text-charcoal rounded-full font-semibold text-[10px]"
-                    >
+            <tbody class="text-xs text-charcoal">
+              <tr v-for="attr in attributes" :key="attr.id"
+                class="bg-surface-soft/70 hover:bg-surface-soft transition-colors">
+                <td class="px-3 py-3 rounded-l-lg align-top">
+                  <div class="flex items-center gap-2.5">
+                    <div class="h-7 w-7 rounded-md bg-white text-steel flex items-center justify-center shrink-0">
+                      <AdjustmentsHorizontalIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+                    </div>
+                    <span class="font-medium text-ink-deep whitespace-nowrap">{{ attr.name }}</span>
+                  </div>
+                </td>
+                <td class="px-3 py-3 align-top">
+                  <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    <span v-for="opt in attr.options" :key="opt.id"
+                      class="h-6 px-2 bg-white text-charcoal rounded-md font-medium text-[11px] inline-flex items-center gap-1.5">
                       {{ opt.option_value }}
-                      <span v-if="parseFloat(opt.additional_price) > 0" class="text-primary font-bold">
-                        (+{{ formatRupiah(opt.additional_price) }})
+                      <span v-if="parseFloat(opt.additional_price) > 0" class="text-steel font-normal tabular-nums">
+                        +{{ formatRupiah(opt.additional_price) }}
                       </span>
                     </span>
-                    <span v-if="!attr.options || attr.options.length === 0" class="text-stone font-normal italic">
+                    <span v-if="!attr.options || attr.options.length === 0"
+                      class="text-stone text-[11px] h-6 inline-flex items-center">
                       No options configured
                     </span>
                   </div>
                 </td>
-                <td class="px-6 py-4 text-center flex justify-center gap-2">
-                  <button 
-                    @click="openManageOptionsModal(attr)"
-                    class="px-3 py-1.5 rounded-full border border-primary bg-primary/5 text-primary font-bold text-[10px] cursor-pointer"
-                  >
-                    Manage Options
-                  </button>
-                  <button 
-                    @click="openEditAttrModal(attr)"
-                    class="px-3 py-1.5 rounded-full border border-hairline hover:bg-surface-soft text-charcoal font-bold text-[10px] cursor-pointer"
-                  >
-                    Rename
-                  </button>
-                  <button 
-                    @click="handleDeleteAttr(attr)"
-                    class="px-3 py-1.5 rounded-full border border-critical-bg/20 hover:bg-critical-bg/5 hover:border-critical-bg text-critical-bg font-bold text-[10px] cursor-pointer"
-                  >
-                    Delete
-                  </button>
+                <td class="px-3 py-3 rounded-r-lg align-top">
+                  <div class="flex justify-end items-center gap-1">
+                    <button @click="openManageOptionsModal(attr)"
+                      class="h-8 px-2.5 rounded-md bg-white text-ink-deep hover:bg-ink-deep hover:text-white text-[11px] font-medium flex items-center gap-1.5 cursor-pointer select-none transition-colors duration-150">
+                      <ListBulletIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+                      <span>Options</span>
+                    </button>
+                    <button @click="openEditAttrModal(attr)"
+                      class="h-8 w-8 rounded-md text-steel hover:bg-white hover:text-ink-deep flex items-center justify-center cursor-pointer transition-colors duration-150"
+                      title="Rename">
+                      <PencilSquareIcon class="h-4 w-4 stroke-[1.5]" />
+                    </button>
+                    <button @click="handleDeleteAttr(attr)"
+                      class="h-8 w-8 rounded-md text-steel hover:bg-critical-bg/10 hover:text-critical-bg flex items-center justify-center cursor-pointer transition-colors duration-150"
+                      title="Delete">
+                      <TrashIcon class="h-4 w-4 stroke-[1.5]" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -83,17 +92,12 @@
       </div>
     </div>
 
-    <!-- CREATE/EDIT ATTRIBUTE NAME MODAL -->
     <Modal :show="showAttrModal" max-width="md" @close="showAttrModal = false">
       <template #title>{{ isEditAttr ? 'Edit Attribute Name' : 'Add New Attribute' }}</template>
 
       <div class="flex flex-col gap-4">
-        <TextInput
-          v-model="attrForm.name"
-          label="Attribute Name"
-          placeholder="e.g. Size, Sugar, Ice..."
-          :error="attrErrors.name"
-        />
+        <TextInput v-model="attrForm.name" label="Attribute Name" placeholder="e.g. Size, Sugar, Ice..."
+          :error="attrErrors.name" />
       </div>
 
       <template #footer>
@@ -104,64 +108,63 @@
       </template>
     </Modal>
 
-    <!-- MANAGE OPTIONS MODAL -->
     <Modal :show="showOptionsModal" max-width="lg" @close="showOptionsModal = false">
       <template #title>Manage Options: {{ selectedAttribute?.name }}</template>
 
-      <div v-if="selectedAttribute" class="flex flex-col gap-6">
-        <!-- Add Option Inline Form -->
-        <div class="p-4 bg-surface-soft/40 rounded-xl border border-hairline-soft flex flex-col gap-3">
-          <span class="text-[10px] font-bold text-charcoal uppercase tracking-wider">Add Option</span>
-          <div class="grid grid-cols-2 gap-3">
-            <TextInput
-              v-model="newOptionForm.option_value"
-              label="Option Value"
-              placeholder="e.g. Less Sugar, Large..."
-              :error="optionErrors.option_value"
-            />
-            <TextInput
-              v-model="newOptionForm.additional_price"
-              type="number"
-              label="Additional Price (Rp)"
-              placeholder="e.g. 3000"
-              :error="optionErrors.additional_price"
-            />
+      <div v-if="selectedAttribute" class="flex flex-col gap-5">
+        <div class="p-3 bg-surface-soft rounded-xl flex flex-col gap-3 [&_input]:bg-white">
+          <div class="flex items-center gap-1.5 text-xs font-medium text-ink-deep">
+            <PlusCircleIcon class="h-3.5 w-3.5 text-steel stroke-[1.5]" />
+            <span>Add option</span>
           </div>
-          <div class="flex justify-end mt-2">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <TextInput v-model="newOptionForm.option_value" label="Option Value" placeholder="e.g. Less Sugar, Large..."
+              :error="optionErrors.option_value" />
+            <TextInput v-model="newOptionForm.additional_price" type="number" label="Additional Price (Rp)"
+              placeholder="e.g. 3000" :error="optionErrors.additional_price" />
+          </div>
+
+          <div class="flex justify-end">
             <Button variant="primary" size="sm" :loading="isSubmittingOption" @click="handleAddOption">
-              Save Option
+              <PlusIcon class="h-3.5 w-3.5 stroke-2" />
+              <span>Save option</span>
             </Button>
           </div>
         </div>
 
-        <!-- Options List -->
         <div class="flex flex-col gap-2">
-          <span class="text-[10px] font-bold text-charcoal uppercase tracking-wider">Configured Options List</span>
-          
-          <div v-if="selectedAttribute.options.length === 0" class="text-center py-6 text-stone text-xs">
-            No options configured for this attribute.
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5 text-xs font-medium text-ink-deep">
+              <ListBulletIcon class="h-3.5 w-3.5 text-steel stroke-[1.5]" />
+              <span>Configured options</span>
+            </div>
+            <span class="text-[11px] text-steel tabular-nums">{{ selectedAttribute.options.length }} total</span>
           </div>
 
-          <div 
-            v-else
-            v-for="opt in selectedAttribute.options"
-            :key="opt.id"
-            class="flex items-center justify-between p-3 border border-hairline-soft rounded-lg hover:bg-surface-soft/10"
-          >
-            <div class="flex flex-col">
-              <span class="font-bold text-xs text-ink-deep">{{ opt.option_value }}</span>
-              <span class="text-[10px] text-stone">Additional Price: {{ formatRupiah(opt.additional_price) }}</span>
-            </div>
+          <div v-if="selectedAttribute.options.length === 0"
+            class="py-8 rounded-xl bg-surface-soft/70 text-stone flex flex-col items-center gap-1.5">
+            <ListBulletIcon class="h-6 w-6 text-stone/50 stroke-[1.5]" />
+            <span class="text-xs font-medium">No options configured</span>
+          </div>
 
-            <div class="flex gap-2">
-              <button 
-                @click="handleDeleteOption(opt.id)"
-                class="px-3 py-1.5 border border-critical-bg/25 text-critical-bg text-[10px] font-bold hover:bg-critical-bg/5 hover:border-critical-bg rounded-full cursor-pointer"
-              >
-                Delete
+          <template v-else>
+            <div v-for="opt in selectedAttribute.options" :key="opt.id"
+              class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-surface-soft/70 hover:bg-surface-soft transition-colors">
+              <div class="flex flex-col leading-tight min-w-0">
+                <span class="text-xs font-medium text-ink-deep truncate">{{ opt.option_value }}</span>
+                <span class="text-[11px] text-steel mt-0.5 tabular-nums">
+                  Additional price {{ formatRupiah(opt.additional_price) }}
+                </span>
+              </div>
+
+              <button @click="handleDeleteOption(opt.id)"
+                class="h-8 w-8 shrink-0 rounded-md text-steel hover:bg-critical-bg/10 hover:text-critical-bg flex items-center justify-center cursor-pointer transition-colors duration-150"
+                title="Delete">
+                <TrashIcon class="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
-          </div>
+          </template>
         </div>
       </div>
 
@@ -180,6 +183,14 @@ import Modal from '../../../Components/Modal.vue';
 import Button from '../../../Components/Button.vue';
 import TextInput from '../../../Components/TextInput.vue';
 import { useCurrency } from '../../../Composables/useCurrency';
+import {
+  AdjustmentsHorizontalIcon,
+  PlusIcon,
+  PlusCircleIcon,
+  ListBulletIcon,
+  PencilSquareIcon,
+  TrashIcon,
+} from '@heroicons/vue/24/outline';
 
 const props = defineProps({
   attributes: {
@@ -290,7 +301,7 @@ const handleAddOption = () => {
       }
     ]
   };
-  
+
   router.post(`/admin/attributes/${selectedAttributeId.value}/options`, payload, {
     onSuccess: () => {
       newOptionForm.value = { option_value: '', additional_price: 0 };

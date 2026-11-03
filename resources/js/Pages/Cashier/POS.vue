@@ -1,331 +1,266 @@
 <template>
   <AdminLayout title="Cashier POS">
     <div class="h-[calc(100vh-7rem)] lg:h-[calc(100vh-10rem)] flex flex-col gap-4 lg:gap-6">
-      
+
       <!-- Mobile/Tablet Tabs Toggle -->
       <div class="lg:hidden flex bg-white p-1 rounded-xl border border-hairline-soft shrink-0">
-        <button
-          @click="activeTab = 'products'"
-          type="button"
+        <button @click="activeTab = 'products'" type="button"
           class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer"
           :class="[
             activeTab === 'products'
               ? 'bg-ink-deep text-white shadow-sm'
               : 'text-charcoal hover:bg-surface-soft'
-          ]"
-        >
+          ]">
           <Bars3Icon class="h-4 w-4" />
           Menu ({{ filteredProducts.length }})
         </button>
-        <button
-          @click="activeTab = 'cart'"
-          type="button"
+        <button @click="activeTab = 'cart'" type="button"
           class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all duration-150 flex items-center justify-center gap-2 relative cursor-pointer"
           :class="[
             activeTab === 'cart'
               ? 'bg-ink-deep text-white shadow-sm'
               : 'text-charcoal hover:bg-surface-soft'
-          ]"
-        >
+          ]">
           <ShoppingBagIcon class="h-4 w-4" />
           Cart
-          <span
-            v-if="cartStore.totalItemsCount.value > 0"
+          <span v-if="cartStore.totalItemsCount.value > 0"
             class="px-1.5 py-0.5 text-[9px] font-extrabold rounded-full min-w-[18px] text-center"
-            :class="[activeTab === 'cart' ? 'bg-white text-ink-deep' : 'bg-ink-deep text-white']"
-          >
+            :class="[activeTab === 'cart' ? 'bg-white text-ink-deep' : 'bg-ink-deep text-white']">
             {{ cartStore.totalItemsCount.value }}
           </span>
         </button>
       </div>
 
       <!-- Main Layout Workspace Container -->
-      <div class="flex-1 flex gap-6 min-h-0">
-        
-        <!-- LEFT COLUMN: Products & Categories Grid -->
-        <div 
-          :class="[
-            activeTab === 'products' ? 'flex' : 'hidden lg:flex', 
-            'flex-1 flex-col min-w-0 bg-white rounded-xl border border-hairline-soft overflow-hidden'
-          ]"
-        >
-        
-        <!-- Header: Search & Category Filter Pills -->
-        <div class="p-5 border-b border-hairline-soft flex flex-col gap-4 bg-white">
-          <!-- Search input -->
-          <div class="relative w-full">
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Search food or drinks..."
-              class="w-full h-11 pl-11 pr-4 bg-surface-soft border border-hairline rounded-lg font-sans text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink-deep/20 placeholder:text-steel"
-            />
-            <span class="absolute left-4 top-3.5 text-steel">
-              <MagnifyingGlassIcon class="h-4.5 w-4.5" />
-            </span>
-          </div>
-
-          <!-- Category filter row -->
-          <div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
-            <button
-              class="px-4 py-2 rounded-lg font-sans font-bold text-xs tracking-tight transition-all duration-150 whitespace-nowrap cursor-pointer select-none border border-hairline-soft"
-              :class="[
-                activeCategory === null
-                  ? 'bg-ink-deep text-white border-transparent'
-                  : 'bg-white text-charcoal hover:bg-surface-soft'
-              ]"
-              @click="activeCategory = null"
-            >
-              All Items
-            </button>
-            <button
-              v-for="cat in categories"
-              :key="cat.id"
-              class="px-4 py-2 rounded-lg font-sans font-bold text-xs tracking-tight transition-all duration-150 whitespace-nowrap cursor-pointer select-none border border-hairline-soft"
-              :class="[
-                activeCategory === cat.id
-                  ? 'bg-ink-deep text-white border-transparent'
-                  : 'bg-white text-charcoal hover:bg-surface-soft'
-              ]"
-              @click="activeCategory = cat.id"
-            >
-              {{ cat.name }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Products Area -->
-        <div 
-          class="flex-1 overflow-y-auto p-6 bg-surface-soft/20"
-          :class="{ 'pb-24 lg:pb-6': cartStore.totalItemsCount.value > 0 }"
-        >
-          <div v-if="isLoading" class="grid grid-cols-3 gap-4">
-            <div v-for="n in 6" :key="n" class="h-40 bg-surface-soft/60 rounded-xl animate-pulse"></div>
-          </div>
-
-          <div v-else-if="filteredProducts.length === 0" class="flex flex-col items-center justify-center py-20 text-center text-stone gap-3">
-            <InboxIcon class="h-12 w-12 text-stone/40" />
-            <span class="font-sans text-sm font-semibold">No products found</span>
-          </div>
-
-          <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-            <!-- Product Item Card -->
-            <div
-              v-for="product in filteredProducts"
-              :key="product.id"
-              class="bg-white border border-hairline-soft rounded-xl p-4 flex flex-col justify-between select-none cursor-pointer transition-all hover:shadow-sm active:scale-[0.99]"
-              @click="product.is_available && openCustomizer(product)"
-            >
-              <div>
-                <!-- Image/Placeholder -->
-                <div class="w-full aspect-[4/3] bg-surface-soft rounded-lg flex items-center justify-center text-stone font-bold text-lg overflow-hidden mb-3">
-                  <img v-if="product.image" :src="product.image" class="h-full w-full object-cover" />
-                  <span v-else class="opacity-40 uppercase tracking-widest text-sm">{{ product.name.substr(0, 2) }}</span>
-                </div>
-                <h4 class="font-sans font-bold text-sm text-ink-deep leading-snug truncate">{{ product.name }}</h4>
-                <p class="font-sans text-xs text-charcoal mt-1 line-clamp-2 leading-relaxed">
-                  {{ product.description || 'Delicious menu item ready to serve.' }}
-                </p>
-              </div>
-
-              <div class="flex items-center justify-between mt-4">
-                <span class="font-sans font-extrabold text-sm text-ink-deep">{{ formatRupiah(product.base_price) }}</span>
-                <Badge v-if="!product.is_available" variant="danger">Sold Out</Badge>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT COLUMN: Active Cart Workspace -->
-      <div 
-        :class="[
-          activeTab === 'cart' ? 'flex w-full' : 'hidden lg:flex', 
-          'lg:w-96 bg-white rounded-xl border border-hairline-soft overflow-hidden flex-col'
-        ]"
-      >
-        <!-- Cart Header -->
-        <div class="px-6 py-5 border-b border-hairline-soft flex items-center justify-between bg-white">
-          <div class="flex items-center gap-2">
-            <h3 class="font-sans font-bold text-base text-ink-deep">Cart</h3>
-            <span class="h-5 px-2 bg-ink-deep/10 text-ink-deep font-sans font-bold text-xs rounded-lg flex items-center justify-center">
-              {{ cartStore.totalItemsCount.value }}
-            </span>
-          </div>
-          
-          <div class="flex items-center gap-3">
-            <button 
-              @click="showTablesModal = true"
-              class="text-xs font-bold text-ink-deep hover:underline flex items-center gap-1 cursor-pointer select-none"
-            >
-              Tables ({{ occupiedTablesCount }})
-            </button>
-            <span class="text-hairline-soft">|</span>
-            <button 
-              @click="showHeldCartsModal = true"
-              class="text-xs font-bold text-ink-deep hover:underline flex items-center gap-1 cursor-pointer select-none"
-            >
-              Queue ({{ cartStore.state.heldCarts.length }})
-            </button>
-          </div>
-        </div>
-
-        <!-- Checkout Configurations (Name, Table, Dine In) -->
-        <div class="p-5 border-b border-hairline-soft flex flex-col gap-4 bg-surface-soft/10">
-          <div class="grid grid-cols-2 gap-2">
-            <!-- Order Type -->
-            <div>
-              <SelectInput
-                v-model="cartStore.state.orderType"
-                :options="orderTypes"
-                placeholder="Order Type"
-              />
+      <div class="flex-1 flex gap-4 min-h-0">
+        <div :class="[
+          activeTab === 'products' ? 'flex' : 'hidden lg:flex',
+          'flex-1 flex-col min-w-0 bg-white rounded-xl overflow-hidden'
+        ]">
+          <div class="p-4 flex flex-col gap-3 bg-white">
+            <div class="relative w-full">
+              <MagnifyingGlassIcon
+                class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone stroke-[1.5] pointer-events-none" />
+              <input v-model="searchQuery" type="text" placeholder="Search food or drinks"
+                class="w-full h-9 pl-9 pr-9 bg-surface-soft rounded-lg text-[13px] text-ink-deep placeholder:text-stone focus:outline-none focus:bg-surface-soft/70 focus:ring-2 focus:ring-ink-deep/10 transition-colors" />
+              <button v-if="searchQuery" @click="searchQuery = ''"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full flex items-center justify-center text-stone hover:text-ink-deep hover:bg-white cursor-pointer">
+                <XMarkIcon class="h-3 w-3 stroke-2" />
+              </button>
             </div>
 
-            <!-- Table selector -->
-            <div v-if="cartStore.state.orderType === 'dine_in'">
-              <SelectInput
-                v-model="selectedTableId"
-                :options="tableOptions"
-                placeholder="Select Table"
-                empty-text="No tables available"
-              />
-            </div>
-          </div>
-
-          <!-- Customer Name -->
-          <input
-            v-model="cartStore.state.customerName"
-            type="text"
-            placeholder="Customer Name (Optional)"
-            class="w-full h-10 px-3 bg-white border border-hairline rounded-lg font-sans text-xs text-ink focus:outline-none focus:border-ink-deep placeholder:text-stone"
-          />
-        </div>
-
-        <!-- Cart items list workspace -->
-        <div class="flex-1 overflow-y-auto p-5 flex flex-col gap-3">
-          <div v-if="cartStore.state.items.length === 0" class="flex-1 flex flex-col items-center justify-center text-center text-stone gap-3">
-            <ShoppingBagIcon class="h-10 w-10 text-stone/40" />
-            <span class="text-xs">Cart is empty</span>
-          </div>
-
-          <div
-            v-else
-            v-for="item in cartStore.state.items"
-            :key="item.id"
-            class="flex items-start justify-between gap-3 p-3 rounded-lg border border-hairline-soft hover:bg-surface-soft/10 transition-colors group"
-          >
-            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
-              <h5 class="font-sans font-bold text-xs text-ink-deep leading-tight">{{ item.product.name }}</h5>
-              <span v-if="item.selectedOptions.length > 0" class="text-[9px] text-stone leading-tight font-semibold">
-                {{ item.selectedOptions.map(o => o.value || o.option_value).join(', ') }}
-              </span>
-              <span v-if="item.notes" class="text-[9px] text-attention-bg leading-none mt-1 truncate">
-                "{{ item.notes }}"
-              </span>
-            </div>
-
-            <!-- Controller / quantity and delete -->
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-2 bg-surface-soft p-0.5 rounded-lg border border-hairline-soft">
-                <button
-                  @click="cartStore.updateQuantity(item.id, item.quantity - 1)"
-                  class="h-6 w-6 rounded-lg bg-white text-ink font-bold text-xs flex items-center justify-center shadow-sm select-none cursor-pointer"
-                >
-                  -
-                </button>
-                <span class="font-extrabold text-[11px] w-4 text-center text-ink">{{ item.quantity }}</span>
-                <button
-                  @click="cartStore.updateQuantity(item.id, item.quantity + 1)"
-                  class="h-6 w-6 rounded-lg bg-white text-ink font-bold text-xs flex items-center justify-center shadow-sm select-none cursor-pointer"
-                >
-                  +
-                </button>
-              </div>
-
-              <button 
-                @click="cartStore.removeFromCart(item.id)"
-                class="text-stone hover:text-critical-bg opacity-40 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer flex items-center justify-center"
-              >
-                <TrashIcon class="h-4 w-4" />
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              <button
+                class="px-3 h-8 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer select-none transition-colors duration-150"
+                :class="activeCategory === null ? 'bg-ink-deep text-white' : 'bg-surface-soft text-steel hover:text-ink-deep hover:bg-surface-soft/60'"
+                @click="activeCategory = null">
+                All Items
+              </button>
+              <button v-for="cat in categories" :key="cat.id"
+                class="px-3 h-8 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer select-none transition-colors duration-150"
+                :class="activeCategory === cat.id ? 'bg-ink-deep text-white' : 'bg-surface-soft text-steel hover:text-ink-deep hover:bg-surface-soft/60'"
+                @click="activeCategory = cat.id">
+                {{ cat.name }}
               </button>
             </div>
           </div>
+
+          <div class="flex-1 overflow-y-auto p-4 bg-surface-soft/70"
+            :class="{ 'pb-24 lg:pb-4': cartStore.totalItemsCount.value > 0 }">
+            <div v-if="isLoading"
+              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div v-for="n in 8" :key="n" class="h-52 bg-white/70 rounded-xl animate-pulse"></div>
+            </div>
+
+            <div v-else-if="filteredProducts.length === 0"
+              class="flex flex-col items-center justify-center py-20 text-center text-stone gap-2">
+              <InboxIcon class="h-8 w-8 text-stone/50 stroke-[1.5]" />
+              <span class="text-xs font-medium">No products found</span>
+            </div>
+
+            <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div v-for="product in filteredProducts" :key="product.id"
+                class="group bg-white rounded-xl p-2.5 flex flex-col select-none transition-all duration-150"
+                :class="product.is_available ? 'cursor-pointer hover:shadow-md hover:shadow-ink-deep/5 active:scale-[0.99]' : 'cursor-not-allowed'"
+                @click="product.is_available && openCustomizer(product)">
+                <div
+                  class="relative w-full aspect-[4/3] bg-surface-soft rounded-lg flex items-center justify-center overflow-hidden">
+                  <img v-if="product.image_url" :src="product.image_url"
+                    class="h-full w-full object-cover transition-transform duration-300"
+                    :class="product.is_available ? 'group-hover:scale-105' : 'grayscale opacity-60'" />
+                  <span v-else class="text-sm font-semibold text-stone/50 uppercase tracking-wider">
+                    {{ product.name.substr(0, 2) }}
+                  </span>
+
+                  <div v-if="!product.is_available"
+                    class="absolute inset-0 bg-white/50 flex items-center justify-center">
+                    <span class="px-2 h-5 rounded-md bg-ink-deep text-white text-[10px] font-medium flex items-center">
+                      Sold out
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex-1 flex flex-col gap-0.5 px-1 pt-2.5">
+                  <span v-if="product.category && product.category.name"
+                    class="text-[10px] font-medium text-stone truncate">
+                    {{ product.category.name }}
+                  </span>
+                  <h4 class="text-[13px] font-semibold text-ink-deep leading-snug truncate">{{ product.name }}</h4>
+                  <p class="text-[11px] text-steel line-clamp-2 leading-relaxed min-h-[2.4em]">
+                    {{ product.description || 'Ready to serve.' }}
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between px-1 pt-2.5 pb-0.5">
+                  <span class="text-[13px] font-semibold text-ink-deep tabular-nums">
+                    {{ formatRupiah(product.base_price) }}
+                  </span>
+                  <span class="h-6 w-6 rounded-md flex items-center justify-center transition-colors duration-150"
+                    :class="product.is_available ? 'bg-surface-soft text-ink-deep group-hover:bg-ink-deep group-hover:text-white' : 'bg-surface-soft text-stone/50'">
+                    <PlusIcon class="h-3.5 w-3.5 stroke-2" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Totals & Checkout -->
-        <div class="p-5 border-t border-hairline-soft flex flex-col gap-3.5 bg-white">
-          <div class="flex justify-between items-center text-[11px] text-charcoal/80">
-            <span>Subtotal</span>
-            <span class="font-sans font-bold">
-              {{ formatRupiah(cartStore.totalPrice.value) }}
-            </span>
+        <div :class="[
+          activeTab === 'cart' ? 'flex w-full' : 'hidden lg:flex',
+          'lg:w-96 bg-white rounded-xl overflow-hidden flex-col'
+        ]">
+          <div class="px-5 h-14 flex items-center justify-between bg-white shrink-0">
+            <div class="flex items-center gap-2">
+              <ShoppingBagIcon class="h-4 w-4 text-ink-deep stroke-[1.5]" />
+              <h3 class="text-sm font-semibold text-ink-deep">Cart</h3>
+              <span
+                class="h-5 min-w-5 px-1.5 bg-surface-soft text-ink-deep text-[11px] font-semibold rounded-md flex items-center justify-center tabular-nums">
+                {{ cartStore.totalItemsCount.value }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button @click="showTablesModal = true"
+                class="h-7 px-2.5 rounded-md bg-surface-soft text-[11px] font-medium text-steel hover:text-ink-deep flex items-center gap-1.5 cursor-pointer select-none transition-colors">
+                <TableCellsIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>Tables {{ occupiedTablesCount }}</span>
+              </button>
+              <button @click="showHeldCartsModal = true"
+                class="h-7 px-2.5 rounded-md bg-surface-soft text-[11px] font-medium text-steel hover:text-ink-deep flex items-center gap-1.5 cursor-pointer select-none transition-colors">
+                <ClockIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>Queue {{ cartStore.state.heldCarts.length }}</span>
+              </button>
+            </div>
           </div>
 
-          <div class="flex justify-between items-center text-[11px] text-charcoal/80">
-            <span>Tax ({{ taxRate }}%)</span>
-            <span class="font-sans font-bold">
-              {{ formatRupiah(taxAmount) }}
-            </span>
+          <div class="mx-4 p-3 rounded-xl bg-surface-soft flex flex-col gap-2 shrink-0">
+            <div class="grid gap-2" :class="cartStore.state.orderType === 'dine_in' ? 'grid-cols-2' : 'grid-cols-1'">
+              <SelectInput v-model="cartStore.state.orderType" :options="orderTypes" placeholder="Order Type" />
+              <SelectInput v-if="cartStore.state.orderType === 'dine_in'" v-model="selectedTableId"
+                :options="tableOptions" placeholder="Select Table" empty-text="No tables available" />
+            </div>
+
+            <div class="relative">
+              <UserIcon
+                class="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone stroke-[1.5] pointer-events-none" />
+              <input v-model="cartStore.state.customerName" type="text" placeholder="Customer name (optional)"
+                class="w-full h-9 pl-9 pr-3 bg-white rounded-lg text-xs text-ink-deep placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-ink-deep/10" />
+            </div>
           </div>
 
-          <div class="flex justify-between items-center text-xs border-t border-dashed border-hairline-soft pt-3">
-            <span class="text-charcoal font-bold">Total Price (Rounded)</span>
-            <span class="font-sans font-extrabold text-base text-ink-deep">
-              {{ formatRupiah(finalTotal) }}
-            </span>
+          <div class="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2">
+            <div v-if="cartStore.state.items.length === 0"
+              class="flex-1 flex flex-col items-center justify-center text-center text-stone gap-2">
+              <ShoppingBagIcon class="h-8 w-8 text-stone/50 stroke-[1.5]" />
+              <span class="text-xs font-medium">Cart is empty</span>
+              <span class="text-[11px] text-stone/80">Select a menu item to start an order</span>
+            </div>
+
+            <div v-else v-for="item in cartStore.state.items" :key="item.id"
+              class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-surface-soft/70 group transition-colors">
+              <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+                <h5 class="text-xs font-semibold text-ink-deep leading-tight truncate">{{ item.product.name }}</h5>
+                <span v-if="item.selectedOptions.length > 0" class="text-[10px] text-steel leading-tight truncate">
+                  {{item.selectedOptions.map(o => o.value || o.option_value).join(', ')}}
+                </span>
+                <span v-if="item.notes" class="text-[10px] text-attention-bg leading-tight truncate">
+                  "{{ item.notes }}"
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 bg-white p-0.5 rounded-md">
+                  <button @click="cartStore.updateQuantity(item.id, item.quantity - 1)"
+                    class="h-5 w-5 rounded text-steel hover:bg-surface-soft hover:text-ink-deep flex items-center justify-center select-none cursor-pointer transition-colors">
+                    <MinusIcon class="h-3 w-3 stroke-2" />
+                  </button>
+                  <span class="text-[11px] font-semibold w-4 text-center text-ink-deep tabular-nums">{{ item.quantity
+                    }}</span>
+                  <button @click="cartStore.updateQuantity(item.id, item.quantity + 1)"
+                    class="h-5 w-5 rounded text-steel hover:bg-surface-soft hover:text-ink-deep flex items-center justify-center select-none cursor-pointer transition-colors">
+                    <PlusIcon class="h-3 w-3 stroke-2" />
+                  </button>
+                </div>
+
+                <button @click="cartStore.removeFromCart(item.id)"
+                  class="h-6 w-6 rounded-md text-stone hover:text-critical-bg hover:bg-critical-bg/5 flex items-center justify-center cursor-pointer transition-colors">
+                  <TrashIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <!-- Hold button -->
-            <button
-              @click="handleHoldCart"
-              :disabled="cartStore.state.items.length === 0"
-              class="h-11 rounded-lg border border-hairline text-charcoal hover:bg-surface-soft disabled:opacity-50 select-none font-bold text-xs tracking-tight flex items-center justify-center cursor-pointer"
-            >
-              Hold
+          <div class="p-4 flex flex-col gap-3 bg-white shrink-0">
+            <div class="p-3 rounded-xl bg-surface-soft flex flex-col gap-2">
+              <div class="flex justify-between items-center text-[11px] text-steel">
+                <span>Subtotal</span>
+                <span class="font-medium text-ink-deep tabular-nums">{{ formatRupiah(cartStore.totalPrice.value)
+                  }}</span>
+              </div>
+              <div class="flex justify-between items-center text-[11px] text-steel">
+                <span>Tax ({{ taxRate }}%)</span>
+                <span class="font-medium text-ink-deep tabular-nums">{{ formatRupiah(taxAmount) }}</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 mt-0.5">
+                <span class="text-xs font-semibold text-ink-deep">Total</span>
+                <span class="text-base font-semibold text-ink-deep tabular-nums">{{ formatRupiah(finalTotal) }}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button @click="handleHoldCart" :disabled="cartStore.state.items.length === 0"
+                class="h-10 rounded-lg bg-surface-soft text-steel hover:text-ink-deep hover:bg-surface-soft/60 disabled:opacity-40 disabled:cursor-not-allowed select-none text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                <PauseIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>Hold</span>
+              </button>
+
+              <button @click="openCashPayment" :disabled="cartStore.state.items.length === 0"
+                class="col-span-2 h-10 bg-ink-button hover:bg-charcoal text-white rounded-lg disabled:opacity-40 disabled:cursor-not-allowed select-none text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                <BanknotesIcon class="h-4 w-4 stroke-[1.5]" />
+                <span>Pay Cash</span>
+              </button>
+            </div>
+
+            <button @click="handleQrisPayment" :disabled="cartStore.state.items.length === 0"
+              class="w-full h-10 rounded-lg bg-surface-soft text-ink-deep hover:bg-surface-soft/60 disabled:opacity-40 disabled:cursor-not-allowed select-none text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+              <QrCodeIcon class="h-4 w-4 stroke-[1.5]" />
+              <span>Pay QRIS (Xendit)</span>
             </button>
-            
-            <!-- Pay Cash -->
-            <button
-              @click="openCashPayment"
-              :disabled="cartStore.state.items.length === 0"
-              class="col-span-2 h-11 bg-ink-button hover:bg-charcoal text-white rounded-lg disabled:opacity-50 select-none font-bold text-xs tracking-tight flex items-center justify-center cursor-pointer"
-            >
-              Pay Cash
-            </button>
           </div>
-
-          <!-- Pay QRIS via cashier -->
-          <Button 
-            variant="ink" 
-            w-full 
-            size="md"
-            :disabled="cartStore.state.items.length === 0"
-            @click="handleQrisPayment"
-          >
-            Pay QRIS (Xendit)
-          </Button>
         </div>
-      </div>
-
-      <!-- Close Main Layout Workspace Container -->
       </div>
 
       <!-- Mobile Floating Cart Banner -->
-      <div 
-        v-if="activeTab === 'products' && cartStore.totalItemsCount.value > 0"
-        class="lg:hidden fixed bottom-4 left-4 right-4 z-20 bg-ink-deep text-white p-4 rounded-xl shadow-lg flex items-center justify-between animate-fade-in"
-      >
+      <div v-if="activeTab === 'products' && cartStore.totalItemsCount.value > 0"
+        class="lg:hidden fixed bottom-4 left-4 right-4 z-20 bg-ink-deep text-white p-4 rounded-xl shadow-lg flex items-center justify-between animate-fade-in">
         <div class="flex flex-col">
-          <span class="text-[10px] text-stone uppercase font-bold tracking-wider">Total Order ({{ cartStore.totalItemsCount.value }} items)</span>
-          <span class="font-sans font-extrabold text-sm text-white">{{ formatRupiah(cartStore.totalPrice.value) }}</span>
+          <span class="text-[10px] text-stone uppercase font-bold tracking-wider">Total Order ({{
+            cartStore.totalItemsCount.value }} items)</span>
+          <span class="font-sans font-extrabold text-sm text-white">{{ formatRupiah(cartStore.totalPrice.value)
+          }}</span>
         </div>
-        <button 
-          @click="activeTab = 'cart'"
-          type="button"
-          class="px-4 py-2 bg-white text-ink-deep font-sans font-bold text-xs rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
-        >
+        <button @click="activeTab = 'cart'" type="button"
+          class="px-4 py-2 bg-white text-ink-deep font-sans font-bold text-xs rounded-lg flex items-center gap-2 transition-colors cursor-pointer">
           <span>Cart Details</span>
           <ChevronRightIcon class="h-4 w-4" />
         </button>
@@ -340,7 +275,8 @@
       <div v-if="selectedProduct" class="flex flex-col gap-5">
         <!-- Details -->
         <div class="flex gap-4 items-center">
-          <div class="h-12 w-12 bg-surface-soft rounded-lg flex items-center justify-center text-stone font-bold uppercase">
+          <div
+            class="h-12 w-12 bg-surface-soft rounded-lg flex items-center justify-center text-stone font-bold uppercase">
             {{ selectedProduct.name.substr(0, 2) }}
           </div>
           <div>
@@ -354,17 +290,13 @@
           <div v-for="variant in selectedProduct.variants" :key="variant.attribute_id" class="flex flex-col gap-1.5">
             <span class="text-[10px] font-bold text-charcoal uppercase tracking-wider">{{ variant.name }}</span>
             <div class="grid grid-cols-2 gap-2">
-              <button
-                v-for="opt in variant.options"
-                :key="opt.id"
+              <button v-for="opt in variant.options" :key="opt.id"
                 class="py-2.5 px-3 rounded-lg border text-center text-xs transition-all select-none cursor-pointer"
                 :class="[
                   isSelected(variant.name, opt.id)
                     ? 'border-2 border-ink-deep bg-ink-deep/5 text-ink-deep font-bold'
                     : 'border-hairline-soft bg-white text-charcoal hover:bg-surface-soft'
-                ]"
-                @click="selectOption(variant.name, opt)"
-              >
+                ]" @click="selectOption(variant.name, opt)">
                 {{ opt.value }}
                 <span v-if="opt.additional_price > 0" class="text-[9px] text-stone font-normal block mt-0.5">
                   +{{ formatRupiah(opt.additional_price) }}
@@ -376,28 +308,20 @@
 
         <!-- Notes -->
         <div class="border-t border-hairline-soft pt-4">
-          <TextInput
-            v-model="itemNotes"
-            label="Special Notes"
-            placeholder="e.g. Less ice..."
-          />
+          <TextInput v-model="itemNotes" label="Special Notes" placeholder="e.g. Less ice..." />
         </div>
 
         <!-- Quantity -->
         <div class="flex items-center justify-between border-t border-hairline-soft pt-4">
           <span class="text-xs font-bold text-charcoal uppercase tracking-wider">Quantity</span>
           <div class="flex items-center gap-3 bg-surface-soft p-0.5 rounded-lg border border-hairline-soft">
-            <button
-              @click="qty = Math.max(1, qty - 1)"
-              class="h-7 w-7 rounded-lg bg-white text-ink font-bold text-xs flex items-center justify-center shadow-sm select-none cursor-pointer"
-            >
+            <button @click="qty = Math.max(1, qty - 1)"
+              class="h-7 w-7 rounded-lg bg-white text-ink font-bold text-xs flex items-center justify-center shadow-sm select-none cursor-pointer">
               -
             </button>
             <span class="font-extrabold text-xs w-4 text-center text-ink">{{ qty }}</span>
-            <button
-              @click="qty++"
-              class="h-7 w-7 rounded-lg bg-white text-ink font-bold text-xs flex items-center justify-center shadow-sm select-none cursor-pointer"
-            >
+            <button @click="qty++"
+              class="h-7 w-7 rounded-lg bg-white text-ink font-bold text-xs flex items-center justify-center shadow-sm select-none cursor-pointer">
               +
             </button>
           </div>
@@ -414,46 +338,59 @@
 
     <!-- HELD CARTS (QUEUE) MODAL -->
     <Modal :show="showHeldCartsModal" max-width="md" @close="showHeldCartsModal = false">
-      <template #title>Suspended Orders (Hold)</template>
+      <template #title>Suspended Orders</template>
 
-      <div class="flex flex-col gap-4">
-        <div v-if="cartStore.state.heldCarts.length === 0" class="py-8 text-center text-stone text-xs">
-          No suspended orders in queue.
+      <div class="flex flex-col gap-2 max-h-[55vh] overflow-y-auto">
+        <div v-if="cartStore.state.heldCarts.length === 0"
+          class="py-10 flex flex-col items-center text-center text-stone gap-2">
+          <ClockIcon class="h-8 w-8 text-stone/50 stroke-[1.5]" />
+          <span class="text-xs font-medium">No suspended orders</span>
+          <span class="text-[11px] text-stone/80">Orders you hold will appear here</span>
         </div>
 
-        <div 
-          v-else
-          v-for="held in cartStore.state.heldCarts"
-          :key="held.id"
-          class="p-4 border border-hairline-soft rounded-xl flex items-center justify-between"
-        >
-          <div class="flex flex-col gap-1 min-w-0">
-            <h4 class="font-bold text-sm text-ink-deep truncate">{{ held.customerName }}</h4>
-            <div class="flex items-center gap-2 text-[10px] text-stone font-semibold">
-              <span>{{ held.time }}</span>
-              <span>•</span>
-              <span>{{ held.items.reduce((sum, i) => sum + i.quantity, 0) }} Items</span>
-              <span v-if="held.tableNumber">• Table {{ held.tableNumber }}</span>
+        <div v-else v-for="held in cartStore.state.heldCarts" :key="held.id"
+          class="p-3 rounded-xl bg-surface-soft flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="h-9 w-9 rounded-lg bg-white text-steel flex items-center justify-center shrink-0">
+              <ShoppingBagIcon class="h-4 w-4 stroke-[1.5]" />
+            </div>
+
+            <div class="flex flex-col gap-1 min-w-0">
+              <h4 class="text-[13px] font-semibold text-ink-deep truncate leading-tight">
+                {{ held.customerName || 'Guest' }}
+              </h4>
+              <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-steel">
+                <span class="flex items-center gap-1">
+                  <ClockIcon class="h-3 w-3 stroke-[1.5]" />
+                  {{ held.time }}
+                </span>
+                <span class="flex items-center gap-1">
+                  <ShoppingBagIcon class="h-3 w-3 stroke-[1.5]" />
+                  {{held.items.reduce((sum, i) => sum + i.quantity, 0)}} items
+                </span>
+                <span v-if="held.tableNumber" class="flex items-center gap-1">
+                  <TableCellsIcon class="h-3 w-3 stroke-[1.5]" />
+                  Table {{ held.tableNumber }}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div class="flex gap-2">
-            <button 
-              @click="cartStore.deleteHeldCart(held.id)"
-              class="px-3 py-1.5 text-xs text-critical-bg border border-hairline rounded-lg hover:bg-critical-bg/5 hover:border-critical-bg font-bold cursor-pointer"
-            >
-              Delete
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button @click="cartStore.deleteHeldCart(held.id)"
+              class="h-8 w-8 rounded-lg text-stone hover:text-critical-bg hover:bg-critical-bg/5 flex items-center justify-center cursor-pointer transition-colors duration-150"
+              title="Delete">
+              <TrashIcon class="h-4 w-4 stroke-[1.5]" />
             </button>
-            <button 
-              @click="handleResumeCart(held.id)"
-              class="px-4 py-1.5 text-xs bg-ink-deep text-white rounded-lg font-bold hover:bg-charcoal cursor-pointer"
-            >
-              Open
+            <button @click="handleResumeCart(held.id)"
+              class="h-8 px-3 text-xs bg-ink-deep text-white rounded-lg font-medium hover:bg-charcoal cursor-pointer transition-colors duration-150 flex items-center gap-1.5 select-none">
+              <span>Open</span>
+              <ArrowRightIcon class="h-3.5 w-3.5 stroke-2" />
             </button>
           </div>
         </div>
       </div>
-      
+
       <template #footer>
         <Button variant="ghost" @click="showHeldCartsModal = false">Close</Button>
       </template>
@@ -472,28 +409,17 @@
 
         <!-- Cash input fields -->
         <div class="flex flex-col gap-4">
-          <TextInput
-            v-model="cashReceived"
-            type="number"
-            label="Cash Received (Rp)"
-            placeholder="e.g. 50000"
-            :error="cashError"
-          />
+          <TextInput v-model="cashReceived" type="number" label="Cash Received (Rp)" placeholder="e.g. 50000"
+            :error="cashError" />
 
           <!-- Quick Cash shortcuts -->
           <div class="grid grid-cols-3 gap-2">
-            <button 
-              v-for="amt in quickCashAmounts" 
-              :key="amt"
-              @click="cashReceived = amt"
-              class="py-2 px-3 border border-hairline rounded-lg text-xs font-semibold text-charcoal hover:bg-surface-soft active:bg-surface-soft select-none cursor-pointer"
-            >
+            <button v-for="amt in quickCashAmounts" :key="amt" @click="cashReceived = amt"
+              class="py-2 px-3 border border-hairline rounded-lg text-xs font-semibold text-charcoal hover:bg-surface-soft active:bg-surface-soft select-none cursor-pointer">
               {{ formatRupiah(amt) }}
             </button>
-            <button 
-              @click="cashReceived = finalTotal"
-              class="col-span-3 py-2 px-3 border border-ink-deep bg-ink-deep/5 rounded-lg text-xs font-bold text-ink-deep hover:bg-ink-deep/10 active:bg-ink-deep/15 select-none cursor-pointer"
-            >
+            <button @click="cashReceived = finalTotal"
+              class="col-span-3 py-2 px-3 border border-ink-deep bg-ink-deep/5 rounded-lg text-xs font-bold text-ink-deep hover:bg-ink-deep/10 active:bg-ink-deep/15 select-none cursor-pointer">
               Exact Cash ({{ formatRupiah(finalTotal) }})
             </button>
           </div>
@@ -502,7 +428,8 @@
         <!-- Change Due calculate indicator -->
         <div class="flex justify-between items-center border-t border-hairline-soft pt-4 text-sm">
           <span class="text-charcoal font-semibold">Change Due</span>
-          <span class="font-sans font-extrabold text-lg" :class="changeDue >= 0 ? 'text-success-bg' : 'text-critical-bg'">
+          <span class="font-sans font-extrabold text-lg"
+            :class="changeDue >= 0 ? 'text-success-bg' : 'text-critical-bg'">
             {{ formatRupiah(changeDue) }}
           </span>
         </div>
@@ -510,12 +437,8 @@
 
       <template #footer>
         <Button variant="ghost" @click="showCashModal = false">Cancel</Button>
-        <Button 
-          variant="ink" 
-          :disabled="changeDue < 0 || isSubmitting"
-          :loading="isSubmitting"
-          @click="submitCashCheckout"
-        >
+        <Button variant="ink" :disabled="changeDue < 0 || isSubmitting" :loading="isSubmitting"
+          @click="submitCashCheckout">
           Process Payment
         </Button>
       </template>
@@ -539,15 +462,15 @@
           </div>
 
           <!-- QR code -->
-          <div class="w-60 h-60 border border-hairline p-3 rounded-xl bg-white shadow-sm flex items-center justify-center overflow-hidden">
-            <img 
+          <div
+            class="w-60 h-60 border border-hairline p-3 rounded-xl bg-white shadow-sm flex items-center justify-center overflow-hidden">
+            <img
               :src="`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrisPayload)}`"
-              class="w-full h-full object-contain"
-              alt="QRIS Code"
-            />
+              class="w-full h-full object-contain" alt="QRIS Code" />
           </div>
 
-          <div class="flex items-center gap-2 px-3.5 py-1.5 bg-ink-deep/5 rounded-lg border border-ink-deep/10 select-none animate-pulse">
+          <div
+            class="flex items-center gap-2 px-3.5 py-1.5 bg-ink-deep/5 rounded-lg border border-ink-deep/10 select-none animate-pulse">
             <span class="h-2 w-2 rounded-full bg-ink-deep"></span>
             <span class="text-[9px] font-bold text-ink-deep uppercase tracking-wide">Waiting for Customer Payment</span>
           </div>
@@ -586,7 +509,7 @@
               <span>{{ formatRupiah(item.subtotal) }}</span>
             </div>
             <span v-if="item.selectedOptions.length > 0" class="text-[10px] text-stone">
-              + {{ item.selectedOptions.map(o => o.option_value).join(', ') }}
+              + {{item.selectedOptions.map(o => o.option_value).join(', ')}}
             </span>
           </div>
         </div>
@@ -638,54 +561,59 @@
     <Modal :show="showTablesModal" max-width="md" @close="showTablesModal = false">
       <template #title>Table Management</template>
 
-      <div class="flex flex-col gap-4">
-        <div v-if="tables.length === 0" class="py-8 text-center text-stone text-xs">
-          No tables configured.
+      <div class="flex flex-col gap-3">
+        <div v-if="tables.length === 0" class="py-10 flex flex-col items-center text-center text-stone gap-2">
+          <TableCellsIcon class="h-8 w-8 text-stone/50 stroke-[1.5]" />
+          <span class="text-xs font-medium">No tables configured</span>
         </div>
 
-        <div v-else class="grid grid-cols-2 gap-3">
-          <div 
-            v-for="table in tables"
-            :key="table.id"
-            class="p-4 border rounded-xl flex flex-col justify-between gap-3 transition-colors"
-            :class="[
-              table.status === 'occupied' 
-                ? 'border-attention-bg/20 bg-attention-bg/5' 
-                : 'border-hairline-soft bg-white'
-            ]"
-          >
-            <div class="flex items-start justify-between">
-              <div>
-                <h4 class="font-bold text-sm text-ink-deep">Table {{ table.table_number }}</h4>
-                <span 
-                  class="inline-block text-[10px] font-bold uppercase mt-1"
-                  :class="table.status === 'occupied' ? 'text-attention-bg' : 'text-stone'"
-                >
-                  {{ table.status === 'occupied' ? 'Occupied' : 'Empty' }}
-                </span>
-              </div>
-            </div>
+        <template v-else>
+          <div class="flex items-center gap-2">
+            <span
+              class="h-6 px-2.5 rounded-md bg-attention-bg/10 text-attention-bg text-[11px] font-medium flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-attention-bg"></span>
+              {{tables.filter(t => t.status === 'occupied').length}} occupied
+            </span>
+            <span
+              class="h-6 px-2.5 rounded-md bg-surface-soft text-steel text-[11px] font-medium flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-stone"></span>
+              {{tables.filter(t => t.status !== 'occupied').length}} empty
+            </span>
+          </div>
 
-            <div class="flex justify-end mt-2">
-              <button 
-                v-if="table.status === 'occupied'"
-                @click="releaseTable(table)"
-                class="w-full py-1.5 text-xs bg-ink-deep text-white hover:bg-charcoal rounded-lg font-bold transition-all cursor-pointer text-center"
-              >
-                Mark Empty
+          <div class="grid grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto">
+            <div v-for="table in tables" :key="table.id"
+              class="p-3 rounded-xl flex flex-col gap-3 transition-colors duration-150"
+              :class="table.status === 'occupied' ? 'bg-attention-bg/10' : 'bg-surface-soft'">
+              <div class="flex items-center gap-2.5">
+                <div class="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
+                  :class="table.status === 'occupied' ? 'bg-white text-attention-bg' : 'bg-white text-stone'">
+                  <TableCellsIcon class="h-4 w-4 stroke-[1.5]" />
+                </div>
+                <div class="min-w-0 leading-tight">
+                  <h4 class="text-[13px] font-semibold text-ink-deep truncate">Table {{ table.table_number }}</h4>
+                  <span class="text-[11px] font-medium"
+                    :class="table.status === 'occupied' ? 'text-attention-bg' : 'text-steel'">
+                    {{ table.status === 'occupied' ? 'Occupied' : 'Empty' }}
+                  </span>
+                </div>
+              </div>
+
+              <button v-if="table.status === 'occupied'" @click="releaseTable(table)"
+                class="w-full h-8 text-xs bg-ink-deep text-white hover:bg-charcoal rounded-lg font-medium transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 select-none">
+                <CheckIcon class="h-3.5 w-3.5 stroke-2" />
+                <span>Mark empty</span>
               </button>
-              <button 
-                v-else
-                @click="occupyTable(table)"
-                class="w-full py-1.5 text-xs border border-hairline hover:bg-surface-soft rounded-lg text-charcoal font-semibold transition-all cursor-pointer text-center"
-              >
-                Mark Occupied
+              <button v-else @click="occupyTable(table)"
+                class="w-full h-8 text-xs bg-white text-ink-deep hover:bg-ink-deep hover:text-white rounded-lg font-medium transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 select-none">
+                <UserGroupIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+                <span>Mark occupied</span>
               </button>
             </div>
           </div>
-        </div>
+        </template>
       </div>
-      
+
       <template #footer>
         <Button variant="ghost" @click="showTablesModal = false">Close</Button>
       </template>
@@ -697,19 +625,29 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import { 
-  ShoppingBagIcon, 
-  TrashIcon, 
-  Bars3Icon, 
-  MagnifyingGlassIcon, 
-  InboxIcon, 
-  ChevronRightIcon, 
-  ChevronDownIcon 
+import {
+  ShoppingBagIcon,
+  TrashIcon,
+  Bars3Icon,
+  MagnifyingGlassIcon,
+  InboxIcon,
+  ChevronRightIcon,
+  XMarkIcon,
+  PlusIcon,
+  MinusIcon,
+  TableCellsIcon,
+  ClockIcon,
+  UserIcon,
+  PauseIcon,
+  BanknotesIcon,
+  QrCodeIcon,
+  CheckIcon,
+  UserGroupIcon,
+  ArrowRightIcon
 } from '@heroicons/vue/24/outline';
 import AdminLayout from '../../Layouts/AdminLayout.vue';
 import Modal from '../../Components/Modal.vue';
 import Button from '../../Components/Button.vue';
-import Badge from '../../Components/Badge.vue';
 import TextInput from '../../Components/TextInput.vue';
 import SelectInput from '../../Components/SelectInput.vue';
 import { useCurrency } from '../../Composables/useCurrency';
@@ -891,7 +829,7 @@ const handleAddToCart = () => {
 const handleHoldCart = () => {
   const table = tables.value.find(t => t.id === selectedTableId.value);
   const tableNumber = table ? table.table_number : '';
-  
+
   if (tableNumber) {
     cartStore.state.tableNumber = tableNumber;
     cartStore.state.tableId = selectedTableId.value;
@@ -931,7 +869,7 @@ const submitCashCheckout = async () => {
     cashError.value = 'Cash received is less than total price.';
     return;
   }
-  
+
   isSubmitting.value = true;
   cashError.value = '';
 
@@ -1074,7 +1012,7 @@ const handleCancelQris = () => {
 const closeReceipt = () => {
   showReceiptModal.value = false;
   receiptData.value = null;
-  
+
   router.reload({ only: ['initialTables'] });
 };
 
@@ -1087,20 +1025,24 @@ onUnmounted(() => {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 @keyframes fadeIn {
   from {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
+
 .animate-fade-in {
   animation: fadeIn 0.2s ease-out forwards;
 }

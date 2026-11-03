@@ -1,88 +1,98 @@
 <template>
   <AdminLayout title="Manage Tables">
-    <div class="flex flex-col gap-6">
-      
-      <!-- Toolbar -->
-      <div class="bg-white rounded-xl border border-hairline-soft p-5 flex justify-between items-center">
-        <span class="text-xs font-bold text-charcoal">Total: {{ tables.length }} Dining Tables</span>
-        <Button variant="ink" size="sm" @click="openCreateModal">
-          Add New Table
-        </Button>
+    <div class="flex flex-col gap-4">
+      <div class="bg-white rounded-xl p-4 flex justify-between items-center gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="h-8 w-8 rounded-lg bg-surface-soft text-steel flex items-center justify-center shrink-0">
+            <TableCellsIcon class="h-4 w-4 stroke-[1.5]" />
+          </div>
+          <div class="leading-tight min-w-0">
+            <h3 class="text-[13px] font-semibold text-ink-deep">Dining tables</h3>
+            <p class="text-[11px] text-steel mt-0.5">{{ tables.length }} registered</p>
+          </div>
+        </div>
+
+        <button @click="openCreateModal"
+          class="h-9 px-3.5 rounded-lg bg-ink-deep hover:bg-charcoal text-white text-xs font-medium flex items-center gap-1.5 select-none cursor-pointer transition-colors duration-150 shrink-0">
+          <PlusIcon class="h-3.5 w-3.5 stroke-2" />
+          <span>Add table</span>
+        </button>
       </div>
 
-      <!-- Tables list grid -->
-      <div v-if="isLoading" class="p-8 flex flex-col gap-4">
-        <div v-for="n in 3" :key="n" class="h-14 bg-surface-soft/60 rounded-xl animate-pulse"></div>
+      <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div v-for="n in 2" :key="n" class="h-52 bg-white/70 rounded-xl animate-pulse"></div>
       </div>
 
-      <div v-else-if="tables.length === 0" class="bg-white rounded-xl border border-hairline-soft py-20 text-center text-stone flex flex-col gap-3 items-center justify-center">
-        <TableCellsIcon class="h-12 w-12 text-stone/30" />
-        <span class="text-sm font-semibold">No tables configured</span>
+      <div v-else-if="tables.length === 0"
+        class="bg-white rounded-xl py-20 text-center text-stone flex flex-col gap-2 items-center justify-center">
+        <TableCellsIcon class="h-8 w-8 text-stone/50 stroke-[1.5]" />
+        <span class="text-xs font-medium">No tables configured</span>
+        <span class="text-[11px] text-stone/80">Add a table to generate its QR code</span>
       </div>
 
-      <!-- Table registers -->
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div 
-          v-for="t in tables" 
-          :key="t.id"
-          class="bg-white border border-hairline-soft rounded-xl p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow relative overflow-hidden"
-        >
-          <!-- Table number header -->
-          <div class="flex justify-between items-start">
-            <div class="flex flex-col gap-1">
-              <span class="text-[10px] font-bold text-stone uppercase tracking-widest">Table Number</span>
-              <h3 class="font-sans font-extrabold text-2xl text-ink-deep leading-none">
-                {{ t.table_number }}
-              </h3>
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div v-for="t in tables" :key="t.id"
+          class="bg-white rounded-xl p-4 flex flex-col gap-4 transition-shadow duration-150 hover:shadow-md hover:shadow-ink-deep/5">
+          <div class="flex justify-between items-center gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="h-9 w-9 rounded-lg bg-surface-soft text-steel flex items-center justify-center shrink-0">
+                <TableCellsIcon class="h-4 w-4 stroke-[1.5]" />
+              </div>
+              <div class="leading-tight min-w-0">
+                <span class="text-[11px] text-steel">Table number</span>
+                <h3 class="text-base font-semibold text-ink-deep mt-0.5 truncate">
+                  {{ t.table_number }}
+                </h3>
+              </div>
             </div>
-            
-            <Badge :variant="t.status === 'occupied' ? 'danger' : 'success'">
+
+            <Badge :variant="t.status === 'occupied' ? 'warning' : 'success'">
               {{ t.status === 'occupied' ? 'Occupied' : 'Empty' }}
             </Badge>
           </div>
 
-          <!-- QR details -->
-          <div class="mt-6 p-4 bg-surface-soft/40 border border-hairline-soft rounded-xl flex items-center gap-4">
-            <!-- QR preview thumbnail -->
-            <div class="h-16 w-16 bg-white border border-hairline p-1 rounded-lg flex-shrink-0 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform" @click="openQrPreview(t)">
-              <img 
+          <div class="p-3 bg-surface-soft rounded-xl flex items-center gap-3">
+            <button type="button"
+              class="h-16 w-16 bg-white p-1 rounded-lg shrink-0 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform duration-150"
+              title="Preview QR" @click="openQrPreview(t)">
+              <img
                 :src="`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(getQrUrl(t))}`"
-                class="w-full h-full object-contain"
-                alt="Table QR"
-              />
-            </div>
+                class="w-full h-full object-contain" alt="Table QR" />
+            </button>
 
-            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
-              <span class="text-[9px] font-bold text-charcoal uppercase tracking-wide">Dynamic QR Scan Link</span>
-              <a :href="getQrUrl(t)" target="_blank" class="text-xs text-ink-deep font-bold truncate hover:underline block">
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <span class="text-[11px] text-steel flex items-center gap-1">
+                <QrCodeIcon class="h-3 w-3 stroke-[1.5]" />
+                QR scan link
+              </span>
+              <a :href="getQrUrl(t)" target="_blank"
+                class="text-xs text-ink-deep font-medium truncate hover:underline block">
                 {{ getQrUrl(t) }}
               </a>
-              <span class="text-[9px] text-stone truncate font-semibold mt-1">Token: {{ t.qr_code_token }}</span>
+              <span class="text-[11px] text-stone truncate flex items-center gap-1">
+                <KeyIcon class="h-3 w-3 stroke-[1.5] shrink-0" />
+                <span class="truncate">{{ t.qr_code_token }}</span>
+              </span>
             </div>
           </div>
 
-          <!-- Actions -->
-          <div class="mt-6 flex justify-between items-center border-t border-hairline-soft pt-4">
-            <button 
-              @click="handleRegenerateQr(t)"
-              class="text-xs font-bold text-ink-deep hover:underline cursor-pointer select-none flex items-center gap-1.5"
-            >
-              <ArrowPathIcon class="h-3.5 w-3.5" />
-              Refresh Token
+          <div class="flex justify-between items-center gap-2">
+            <button @click="handleRegenerateQr(t)"
+              class="h-8 px-2.5 rounded-md bg-surface-soft text-steel hover:bg-ink-deep hover:text-white text-[11px] font-medium flex items-center gap-1.5 cursor-pointer select-none transition-colors duration-150">
+              <ArrowPathIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+              <span>Refresh token</span>
             </button>
 
-            <div class="flex gap-2">
-              <button 
-                @click="openEditModal(t)"
-                class="px-4 py-2 border border-hairline text-charcoal rounded-lg hover:bg-surface-soft font-bold text-xs select-none cursor-pointer"
-              >
-                Edit
+            <div class="flex gap-1">
+              <button @click="openEditModal(t)"
+                class="h-8 w-8 rounded-md text-steel hover:bg-surface-soft hover:text-ink-deep flex items-center justify-center cursor-pointer transition-colors duration-150"
+                title="Edit">
+                <PencilSquareIcon class="h-4 w-4 stroke-[1.5]" />
               </button>
-              <button 
-                @click="handleDelete(t)"
-                class="px-4 py-2 border border-critical-bg/25 text-critical-bg rounded-lg hover:bg-critical-bg/5 hover:border-critical-bg font-bold text-xs select-none cursor-pointer"
-              >
-                Delete
+              <button @click="handleDelete(t)"
+                class="h-8 w-8 rounded-md text-steel hover:bg-critical-bg/10 hover:text-critical-bg flex items-center justify-center cursor-pointer transition-colors duration-150"
+                title="Delete">
+                <TrashIcon class="h-4 w-4 stroke-[1.5]" />
               </button>
             </div>
           </div>
@@ -90,24 +100,15 @@
       </div>
     </div>
 
-    <!-- CREATE/EDIT TABLE NUMBER MODAL -->
     <Modal :show="showModal" max-width="md" @close="showModal = false">
       <template #title>{{ isEdit ? 'Edit Table Number' : 'Add New Table' }}</template>
 
       <div class="flex flex-col gap-4">
-        <TextInput
-          v-model="form.table_number"
-          label="Table Number"
-          placeholder="e.g. 04, 05, VIP-1..."
-          :error="errors.table_number"
-        />
+        <TextInput v-model="form.table_number" label="Table Number" placeholder="e.g. 04, 05, VIP-1..."
+          :error="errors.table_number" />
 
         <div v-if="isEdit" class="w-full">
-          <SelectInput 
-            v-model="form.status"
-            label="Table Status"
-            :options="statusOptions"
-          />
+          <SelectInput v-model="form.status" label="Table Status" :options="statusOptions" />
         </div>
       </div>
 
@@ -119,35 +120,37 @@
       </template>
     </Modal>
 
-    <!-- PRINT PREVIEW QR CODE MODAL -->
     <Modal :show="showQrModal" max-width="sm" @close="showQrModal = false">
       <template #title>Print QR Code: Table {{ selectedTable?.table_number }}</template>
 
-      <div v-if="selectedTable" class="flex flex-col items-center justify-center gap-6 p-4 text-center bg-white border border-hairline rounded-xl">
-        <!-- Print layout container -->
-        <div id="qr-print-block" class="flex flex-col items-center p-6 border-2 border-dashed border-hairline rounded-xl bg-white w-full max-w-[280px]">
-          <span class="font-bold text-sm tracking-tight text-charcoal mb-1">TABLE REFERENCE CODE</span>
-          <h2 class="font-extrabold text-2xl text-ink-deep mb-4">TABLE {{ selectedTable.table_number }}</h2>
+      <div v-if="selectedTable" class="flex flex-col items-center gap-4 p-4 text-center bg-surface-soft rounded-xl">
+        <div id="qr-print-block"
+          class="flex flex-col items-center p-5 border border-dashed border-hairline rounded-xl bg-white w-full max-w-[260px]">
+          <span class="font-medium text-xs text-steel mb-1">Table reference code</span>
+          <h2 class="font-semibold text-xl text-ink-deep mb-4">Table {{ selectedTable.table_number }}</h2>
 
-          <div class="w-48 h-48 border border-hairline p-2 rounded-lg bg-white flex items-center justify-center overflow-hidden">
-            <img 
+          <div class="w-44 h-44 p-2 rounded-lg bg-white flex items-center justify-center overflow-hidden">
+            <img
               :src="`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(getQrUrl(selectedTable))}`"
-              class="w-full h-full object-contain"
-              alt="Table QR"
-            />
+              class="w-full h-full object-contain" alt="Table QR" />
           </div>
-          
-          <span class="text-[9px] text-stone font-mono mt-4 leading-none truncate w-full">Token: {{ selectedTable.qr_code_token }}</span>
+
+          <span class="text-[10px] text-stone font-mono mt-4 leading-none truncate w-full">
+            Token: {{ selectedTable.qr_code_token }}
+          </span>
         </div>
-        
-        <p class="text-xs text-charcoal max-w-xs">
-          This QR Code represents table number {{ selectedTable.table_number }}. Cashiers can use this code for table identification.
+
+        <p class="text-[11px] text-steel max-w-xs leading-relaxed">
+          This QR code identifies table {{ selectedTable.table_number }}. Cashiers can use it for table identification.
         </p>
       </div>
 
       <template #footer>
         <Button variant="ghost" @click="showQrModal = false">Close</Button>
-        <Button variant="ink" @click="handlePrintQr">Print QR</Button>
+        <Button variant="ink" @click="handlePrintQr">
+          <PrinterIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+          <span>Print QR</span>
+        </Button>
       </template>
     </Modal>
   </AdminLayout>
@@ -162,7 +165,16 @@ import Button from '../../../Components/Button.vue';
 import Badge from '../../../Components/Badge.vue';
 import TextInput from '../../../Components/TextInput.vue';
 import SelectInput from '../../../Components/SelectInput.vue';
-import { TableCellsIcon, ArrowPathIcon, ChevronDownIcon } from '@heroicons/vue/24/outline';
+import {
+  TableCellsIcon,
+  PlusIcon,
+  QrCodeIcon,
+  KeyIcon,
+  ArrowPathIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  PrinterIcon,
+} from '@heroicons/vue/24/outline';
 
 const props = defineProps({
   tables: {
@@ -274,14 +286,14 @@ const openQrPreview = (table) => {
 const handlePrintQr = () => {
   // Simple print command for printable element
   const printContent = document.getElementById('qr-print-block').innerHTML;
-  
+
   document.body.innerHTML = `
     <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: monospace;">
       ${printContent}
     </div>
   `;
   window.print();
-  
+
   // Restore document
   window.location.reload();
 };

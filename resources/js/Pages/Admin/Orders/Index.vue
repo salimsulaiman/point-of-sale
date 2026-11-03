@@ -1,92 +1,92 @@
 <template>
   <AdminLayout title="Order History">
-    <div class="flex flex-col gap-6">
-      
-      <!-- Filter Toolbar -->
-      <div class="bg-white rounded-xl border border-hairline-soft p-5 flex flex-wrap gap-4 items-center justify-between">
-        <div class="flex gap-2">
-          <!-- Status select filter -->
-          <div class="w-36">
-            <SelectInput 
-              v-model="statusFilter"
-              :options="statusOptions"
-              placeholder="All Statuses"
-            />
+    <div class="flex flex-col gap-4">
+      <div class="bg-white rounded-xl p-4 flex justify-between items-center gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="h-8 w-8 rounded-lg bg-surface-soft text-steel flex items-center justify-center shrink-0">
+            <ClipboardDocumentListIcon class="h-4 w-4 stroke-[1.5]" />
           </div>
-
-          <!-- Type filter -->
-          <div class="w-36">
-            <SelectInput 
-              v-model="typeFilter"
-              :options="typeOptions"
-              placeholder="All Methods"
-            />
+          <div class="leading-tight min-w-0">
+            <h3 class="text-[13px] font-semibold text-ink-deep">Order history</h3>
+            <p class="text-[11px] text-steel mt-0.5 truncate">Review past orders, payments, and receipts.</p>
           </div>
         </div>
 
-        <button 
-          @click="loadOrders"
-          class="h-10 px-4 border border-hairline rounded-lg font-sans font-bold text-xs text-charcoal hover:bg-surface-soft active:bg-surface-soft cursor-pointer select-none"
-        >
-          Reload
+        <button @click="loadOrders"
+          class="h-9 px-3.5 rounded-lg bg-ink-deep hover:bg-charcoal text-white text-xs font-medium flex items-center gap-1.5 select-none cursor-pointer transition-colors duration-150 shrink-0">
+          <ArrowPathIcon class="h-3.5 w-3.5 stroke-[1.5]" />
+          <span>Reload</span>
         </button>
       </div>
 
-      <!-- Orders Table -->
-      <div class="bg-white rounded-xl border border-hairline-soft overflow-hidden shadow-sm">
-        <div v-if="isLoading" class="p-8 flex flex-col gap-4">
-          <div v-for="n in 3" :key="n" class="h-14 bg-surface-soft/60 rounded-xl animate-pulse"></div>
+      <div class="bg-white rounded-xl p-4 flex flex-col gap-3">
+        <div class="flex items-center gap-2 w-full md:justify-end">
+          <FunnelIcon class="h-3.5 w-3.5 text-stone stroke-[1.5] shrink-0" />
+          <span class="text-xs text-steel font-medium whitespace-nowrap">Filter</span>
+          <div class="flex-1 md:flex-none md:w-40">
+            <SelectInput v-model="statusFilter" :options="statusOptions" placeholder="All Statuses" />
+          </div>
+          <div class="flex-1 md:flex-none md:w-40">
+            <SelectInput v-model="typeFilter" :options="typeOptions" placeholder="All Methods" />
+          </div>
         </div>
 
-        <div v-else-if="orders.length === 0" class="py-20 text-center text-stone flex flex-col gap-3 items-center justify-center">
-          <ClipboardDocumentListIcon class="h-12 w-12 text-stone/30" />
-          <span class="text-sm font-semibold">No orders history available</span>
+        <div v-if="isLoading" class="flex flex-col gap-2">
+          <div v-for="n in 3" :key="n" class="h-14 bg-surface-soft/70 rounded-lg animate-pulse"></div>
+        </div>
+
+        <div v-else-if="orders.length === 0"
+          class="py-16 text-center text-stone flex flex-col gap-2 items-center justify-center">
+          <ClipboardDocumentListIcon class="h-8 w-8 text-stone/50 stroke-[1.5]" />
+          <span class="text-xs font-medium">No order history available</span>
+          <span class="text-[11px] text-stone/80">Completed and pending orders will show up here</span>
         </div>
 
         <div v-else class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-separate border-spacing-y-1">
             <thead>
-              <tr class="border-b border-hairline-soft bg-surface-soft/40 text-[10px] text-charcoal font-bold uppercase tracking-wider">
-                <th class="px-6 py-4">Invoice Ref</th>
-                <th class="px-6 py-4">Type</th>
-                <th class="px-6 py-4">Table</th>
-                <th class="px-6 py-4">Payment Method</th>
-                <th class="px-6 py-4 text-right">Total Price</th>
-                <th class="px-6 py-4 text-center">Status</th>
-                <th class="px-6 py-4">Date / Time</th>
-                <th class="px-6 py-4 text-center">Action</th>
+              <tr class="text-stone text-[11px] font-medium">
+                <th class="py-2 px-3 font-medium">Invoice ref</th>
+                <th class="py-2 px-3 font-medium">Type</th>
+                <th class="py-2 px-3 font-medium">Table</th>
+                <th class="py-2 px-3 font-medium">Payment method</th>
+                <th class="py-2 px-3 font-medium text-right">Total price</th>
+                <th class="py-2 px-3 font-medium text-center">Status</th>
+                <th class="py-2 px-3 font-medium">Date / time</th>
+                <th class="py-2 px-3 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-hairline-soft text-xs text-ink">
-              <tr 
-                v-for="order in filteredOrders" 
-                :key="order.id"
-                class="hover:bg-surface-soft/20 transition-colors"
-              >
-                <td class="px-6 py-4 font-bold text-ink-deep">{{ order.order_reference }}</td>
-                <td class="px-6 py-4">
+            <tbody class="text-xs text-charcoal">
+              <tr v-for="order in filteredOrders" :key="order.id"
+                class="bg-surface-soft/70 hover:bg-surface-soft transition-colors">
+                <td class="py-2.5 px-3 rounded-l-lg font-medium text-ink-deep whitespace-nowrap">
+                  {{ order.order_reference }}
+                </td>
+                <td class="py-2.5 px-3 text-steel">
                   <span class="capitalize">{{ order.order_type.replace('_', ' ') }}</span>
                 </td>
-                <td class="px-6 py-4 font-semibold text-charcoal">
+                <td class="py-2.5 px-3 text-steel">
                   {{ order.table ? 'Table ' + order.table.table_number : '-' }}
                 </td>
-                <td class="px-6 py-4 uppercase font-bold text-steel">{{ order.payment_method.replace('_', ' ') }}</td>
-                <td class="px-6 py-4 text-right font-extrabold text-ink-deep">{{ formatRupiah(order.total_price) }}</td>
-                <td class="px-6 py-4 text-center">
-                  <Badge :variant="badgeVariantMap[order.payment_status]">
+                <td class="py-2.5 px-3 uppercase text-steel">{{ order.payment_method.replace('_', ' ') }}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-ink-deep whitespace-nowrap">
+                  {{ formatRupiah(order.total_price) }}
+                </td>
+                <td class="py-2.5 px-3 text-center">
+                  <Badge :variant="badgeVariantMap[order.payment_status]" class="capitalize">
                     {{ order.payment_status }}
                   </Badge>
                 </td>
-                <td class="px-6 py-4 text-stone font-semibold">
+                <td class="py-2.5 px-3 text-steel whitespace-nowrap">
                   {{ formatDate(order.created_at) }}
                 </td>
-                <td class="px-6 py-4 text-center">
-                  <button 
-                    @click="openDetails(order)"
-                    class="px-3 py-1.5 rounded-lg border border-hairline hover:bg-surface-soft active:bg-surface-soft text-charcoal font-bold text-[10px] cursor-pointer"
-                  >
-                    Detail
-                  </button>
+                <td class="py-2.5 px-3 rounded-r-lg">
+                  <div class="flex justify-end">
+                    <button @click="openDetails(order)"
+                      class="h-8 px-3 rounded-md text-steel hover:bg-white hover:text-ink-deep text-xs font-medium flex items-center justify-center cursor-pointer transition-colors duration-150">
+                      Detail
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -95,121 +95,108 @@
       </div>
     </div>
 
-    <!-- ORDER DETAIL DIALOG MODAL -->
     <Modal :show="showDetailModal" max-width="md" @close="showDetailModal = false">
       <template #title>Order Details</template>
 
-      <div v-if="selectedOrder" class="flex flex-col gap-6">
-        <!-- Invoice summary card -->
-        <div class="p-5 bg-surface-soft/40 border border-hairline-soft rounded-xl flex flex-col gap-3 text-xs">
-          <div class="flex justify-between">
-            <span class="text-charcoal font-semibold">Invoice Ref:</span>
-            <span class="text-ink-deep font-extrabold">{{ selectedOrder.order_reference }}</span>
+      <div v-if="selectedOrder" class="flex flex-col gap-4">
+        <div class="p-4 bg-surface-soft/70 rounded-xl flex flex-col gap-2.5 text-xs">
+          <div class="flex justify-between gap-3">
+            <span class="text-steel">Invoice ref</span>
+            <span class="text-ink-deep font-semibold">{{ selectedOrder.order_reference }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-charcoal font-semibold">Dining Option:</span>
-            <span class="text-ink-deep font-bold capitalize">{{ selectedOrder.order_type.replace('_', ' ') }}</span>
+          <div class="flex justify-between gap-3">
+            <span class="text-steel">Dining option</span>
+            <span class="text-ink-deep font-medium capitalize">{{ selectedOrder.order_type.replace('_', ' ') }}</span>
           </div>
-          <div class="flex justify-between" v-if="selectedOrder.table">
-            <span class="text-charcoal font-semibold">Table Number:</span>
-            <span class="text-ink-deep font-bold">Table {{ selectedOrder.table.table_number }}</span>
+          <div class="flex justify-between gap-3" v-if="selectedOrder.table">
+            <span class="text-steel">Table number</span>
+            <span class="text-ink-deep font-medium">Table {{ selectedOrder.table.table_number }}</span>
           </div>
-          <div class="flex justify-between" v-if="selectedOrder.customer_name">
-            <span class="text-charcoal font-semibold">Customer Name:</span>
-            <span class="text-ink-deep font-bold capitalize">{{ selectedOrder.customer_name }}</span>
+          <div class="flex justify-between gap-3" v-if="selectedOrder.customer_name">
+            <span class="text-steel">Customer name</span>
+            <span class="text-ink-deep font-medium capitalize">{{ selectedOrder.customer_name }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-charcoal font-semibold">Payment Method:</span>
-            <span class="text-ink-deep font-bold uppercase">{{ selectedOrder.payment_method.replace('_', ' ') }}</span>
+          <div class="flex justify-between gap-3">
+            <span class="text-steel">Payment method</span>
+            <span class="text-ink-deep font-medium uppercase">{{ selectedOrder.payment_method.replace('_', ' ')
+            }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-charcoal font-semibold">Order Time:</span>
-            <span class="text-ink-deep font-semibold">{{ formatDate(selectedOrder.created_at) }}</span>
+          <div class="flex justify-between gap-3">
+            <span class="text-steel">Order time</span>
+            <span class="text-ink-deep font-medium">{{ formatDate(selectedOrder.created_at) }}</span>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-charcoal font-semibold">Status:</span>
-            <Badge :variant="badgeVariantMap[selectedOrder.payment_status]">
+          <div class="flex justify-between items-center gap-3">
+            <span class="text-steel">Status</span>
+            <Badge :variant="badgeVariantMap[selectedOrder.payment_status]" class="capitalize">
               {{ selectedOrder.payment_status }}
             </Badge>
           </div>
         </div>
 
-        <!-- Items log -->
-        <div class="flex flex-col gap-3">
-          <span class="text-[10px] font-bold text-charcoal uppercase tracking-wider">Order Items</span>
-          
-          <div 
-            v-for="item in selectedOrder.items" 
-            :key="item.id"
-            class="p-4 border border-hairline-soft rounded-xl flex flex-col gap-2 bg-white"
-          >
-            <div class="flex justify-between items-start text-xs">
-              <div class="flex flex-col gap-0.5">
-                <span class="font-bold text-ink-deep">{{ item.product.name }} (x{{ item.quantity }})</span>
+        <div class="flex flex-col gap-2">
+          <span class="text-[11px] font-medium text-stone">Order items</span>
+
+          <div v-for="item in selectedOrder.items" :key="item.id" class="p-3 bg-surface-soft/70 rounded-lg">
+            <div class="flex justify-between items-start gap-3 text-xs">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="font-medium text-ink-deep">{{ item.product.name }} (x{{ item.quantity }})</span>
                 <!-- custom options selections -->
-                <span v-if="item.options && item.options.length > 0" class="text-[10px] text-stone font-semibold">
-                  {{ item.options.map(o => o.attribute_option.option_value).join(' / ') }}
+                <span v-if="item.options && item.options.length > 0" class="text-[11px] text-steel">
+                  {{item.options.map(o => o.attribute_option.option_value).join(' / ')}}
                 </span>
-                <span v-if="item.notes" class="text-[10px] text-attention-bg bg-attention-bg/5 border border-attention-bg/10 rounded px-2 py-0.5 mt-1 self-start">
+                <span v-if="item.notes"
+                  class="min-h-5 px-1.5 py-0.5 mt-1 rounded bg-attention-bg/10 text-[10px] font-medium text-attention-bg self-start">
                   Note: "{{ item.notes }}"
                 </span>
               </div>
-              <span class="font-extrabold text-ink-deep">{{ formatRupiah(item.subtotal) }}</span>
+              <span class="font-semibold text-ink-deep shrink-0">{{ formatRupiah(item.subtotal) }}</span>
             </div>
           </div>
         </div>
 
-        <!-- Order Subtotal, Tax, Rounding, Total -->
-        <div class="flex flex-col gap-2 border-t border-hairline-soft pt-4 text-xs bg-white">
+        <div class="flex flex-col gap-2 px-1 text-xs">
           <div class="flex justify-between">
-            <span class="text-charcoal font-semibold">Subtotal:</span>
-            <span class="text-ink-deep font-bold">{{ formatRupiah(selectedOrder.subtotal) }}</span>
+            <span class="text-steel">Subtotal</span>
+            <span class="text-ink-deep font-medium">{{ formatRupiah(selectedOrder.subtotal) }}</span>
           </div>
           <div class="flex justify-between" v-if="parseFloat(selectedOrder.tax_rate) > 0">
-            <span class="text-charcoal font-semibold">Tax ({{ parseFloat(selectedOrder.tax_rate) }}%):</span>
-            <span class="text-ink-deep font-bold">{{ formatRupiah(selectedOrder.tax_amount) }}</span>
+            <span class="text-steel">Tax ({{ parseFloat(selectedOrder.tax_rate) }}%)</span>
+            <span class="text-ink-deep font-medium">{{ formatRupiah(selectedOrder.tax_amount) }}</span>
           </div>
           <div class="flex justify-between text-stone">
-            <span class="font-semibold">Rounding:</span>
-            <span class="font-bold">{{ formatRupiah(selectedOrder.total_price - (parseFloat(selectedOrder.subtotal) + parseFloat(selectedOrder.tax_amount))) }}</span>
+            <span>Rounding</span>
+            <span class="font-medium">{{ formatRupiah(selectedOrder.total_price - (parseFloat(selectedOrder.subtotal) +
+              parseFloat(selectedOrder.tax_amount))) }}</span>
           </div>
-          <div class="flex justify-between items-center font-bold border-t border-dashed border-hairline-soft pt-2 mt-1">
-            <span class="text-charcoal">Total Price (Rounded):</span>
-            <span class="font-sans font-extrabold text-base text-ink-deep">{{ formatRupiah(selectedOrder.total_price) }}</span>
+          <div class="flex justify-between items-center border-t border-dashed border-stone/30 pt-2.5 mt-1">
+            <span class="text-ink-deep font-medium">Total price (rounded)</span>
+            <span class="text-[13px] font-semibold text-ink-deep">{{ formatRupiah(selectedOrder.total_price) }}</span>
           </div>
         </div>
       </div>
 
       <template #footer>
-        <div class="flex gap-2 w-full justify-between">
-          <div class="flex gap-2">
-            <!-- Allow cashier/admin to approve cash payment directly -->
-            <button 
+        <div class="flex flex-wrap gap-2 w-full justify-between items-center">
+          <div class="flex flex-wrap gap-2">
+            <button
               v-if="selectedOrder && selectedOrder.payment_status === 'pending' && selectedOrder.payment_method === 'cash'"
               @click="handleApprovePayment"
-              class="px-4 py-2 bg-success-bg text-white rounded-lg font-bold text-xs tracking-tight hover:bg-success-bg/95 active:scale-95 transition-all select-none cursor-pointer animate-fade-in"
-            >
-              Confirm Paid (Cash)
+              class="h-9 px-3.5 rounded-lg bg-success-bg hover:bg-success-bg/90 text-white text-xs font-medium flex items-center select-none cursor-pointer transition-colors duration-150">
+              Confirm paid (cash)
             </button>
-            
-            <!-- Allow cashier/admin to edit order items for unpaid cash orders -->
-            <button 
+
+            <button
               v-if="selectedOrder && selectedOrder.payment_status === 'pending' && selectedOrder.payment_method === 'cash'"
               @click="startEditing"
-              class="px-4 py-2 border border-ink-deep text-ink-deep rounded-lg font-bold text-xs tracking-tight hover:bg-ink-deep/5 active:scale-95 transition-all select-none cursor-pointer flex items-center gap-1.5"
-            >
-              <PencilIcon class="h-4 w-4 shrink-0" />
-              Edit Items
+              class="h-9 px-3.5 rounded-lg bg-surface-soft hover:bg-surface-soft/60 text-ink-deep text-xs font-medium flex items-center gap-1.5 select-none cursor-pointer transition-colors duration-150">
+              <PencilIcon class="h-3.5 w-3.5 stroke-[1.5] shrink-0" />
+              Edit items
             </button>
-            
-            <!-- Print Receipt Button -->
-            <button
-              v-if="selectedOrder"
-              @click="handlePrintReceipt(selectedOrder)"
-              class="px-4 py-2 border border-ink-deep text-ink-deep rounded-lg font-bold text-xs tracking-tight hover:bg-ink-deep/5 active:scale-95 transition-all select-none cursor-pointer flex items-center gap-1.5"
-            >
-              <PrinterIcon class="h-4 w-4 shrink-0" />
-              Print Receipt
+
+            <button v-if="selectedOrder" @click="handlePrintReceipt(selectedOrder)"
+              class="h-9 px-3.5 rounded-lg bg-surface-soft hover:bg-surface-soft/60 text-ink-deep text-xs font-medium flex items-center gap-1.5 select-none cursor-pointer transition-colors duration-150">
+              <PrinterIcon class="h-3.5 w-3.5 stroke-[1.5] shrink-0" />
+              Print receipt
             </button>
           </div>
 
@@ -218,97 +205,63 @@
       </template>
     </Modal>
 
-    <!-- EDIT ORDER ITEMS MODAL -->
     <Modal :show="showEditModal" max-width="lg" @close="showEditModal = false">
       <template #title>Edit Order Items</template>
 
-      <div class="flex flex-col gap-5">
-        <!-- Item List -->
-        <div class="flex flex-col gap-4 max-h-[350px] overflow-y-auto pr-1">
-          <div 
-            v-for="(item, idx) in editItems" 
-            :key="idx" 
-            class="p-4 border border-hairline-soft rounded-xl bg-white flex flex-col gap-2"
-          >
-            <div class="flex justify-between items-start">
-              <span class="font-bold text-ink-deep text-xs">{{ item.name }}</span>
-            </div>
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2 max-h-[350px] overflow-y-auto pr-1">
+          <div v-for="(item, idx) in editItems" :key="idx"
+            class="p-3 bg-surface-soft/70 rounded-lg flex flex-col gap-2">
+            <span class="font-medium text-ink-deep text-xs">{{ item.name }}</span>
 
-            <!-- Variant Option Selectors -->
-            <div v-if="item.variants && item.variants.length > 0" class="flex flex-wrap gap-2 mt-1">
+            <div v-if="item.variants && item.variants.length > 0" class="flex flex-wrap gap-2">
               <div v-for="v in item.variants" :key="v.attribute_id" class="flex flex-col gap-1 w-36">
-                <span class="text-[9px] text-stone font-bold uppercase">{{ v.name }}</span>
-                <SelectInput 
-                  v-model="item.selectedOptions[v.name]" 
-                  :options="getVariantOptions(v)"
-                  placeholder="Select..."
-                />
+                <span class="text-[11px] text-stone font-medium">{{ v.name }}</span>
+                <SelectInput v-model="item.selectedOptions[v.name]" :options="getVariantOptions(v)"
+                  placeholder="Select..." />
               </div>
             </div>
 
-            <!-- Quantity, Notes & Remove -->
-            <div class="flex justify-between items-center mt-2 bg-surface-soft/40 p-2 rounded-lg border border-hairline-soft">
-              <div class="flex items-center gap-2">
-                <button 
-                  type="button"
-                  @click="item.quantity = Math.max(1, item.quantity - 1)"
-                  class="h-6 w-6 bg-white border border-hairline-soft rounded flex items-center justify-center font-bold text-xs select-none cursor-pointer"
-                >
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" @click="item.quantity = Math.max(1, item.quantity - 1)"
+                  class="h-8 w-8 rounded-md bg-white text-steel hover:text-ink-deep flex items-center justify-center text-sm font-medium select-none cursor-pointer transition-colors duration-150">
                   -
                 </button>
-                <span class="text-xs font-bold w-4 text-center">{{ item.quantity }}</span>
-                <button 
-                  type="button"
-                  @click="item.quantity++"
-                  class="h-6 w-6 bg-white border border-hairline-soft rounded flex items-center justify-center font-bold text-xs select-none cursor-pointer"
-                >
+                <span class="text-xs font-medium text-ink-deep w-5 text-center">{{ item.quantity }}</span>
+                <button type="button" @click="item.quantity++"
+                  class="h-8 w-8 rounded-md bg-white text-steel hover:text-ink-deep flex items-center justify-center text-sm font-medium select-none cursor-pointer transition-colors duration-150">
                   +
                 </button>
               </div>
-              
-              <input 
-                v-model="item.notes" 
-                type="text" 
-                placeholder="Special notes..."
-                class="flex-1 mx-3 h-8 px-2 border border-hairline rounded-lg text-[10px] focus:outline-none focus:border-ink-deep placeholder:text-stone bg-white"
-              />
 
-              <button 
-                type="button" 
-                @click="removeEditItem(idx)"
-                class="text-critical-bg hover:text-critical-bg/85 font-bold text-xs cursor-pointer"
-              >
+              <input v-model="item.notes" type="text" placeholder="Special notes..."
+                class="flex-1 min-w-0 h-8 px-3 bg-white rounded-lg text-xs text-ink-deep placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-ink-deep/10 transition-colors" />
+
+              <button type="button" @click="removeEditItem(idx)"
+                class="h-8 px-2.5 rounded-md text-critical-bg hover:bg-critical-bg/10 text-xs font-medium cursor-pointer transition-colors duration-150 shrink-0">
                 Remove
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Add New Product section -->
-        <div class="border-t border-hairline-soft pt-4 flex flex-col gap-2">
-          <span class="text-[10px] font-bold text-charcoal uppercase tracking-wider">Add New Menu Item</span>
+        <div class="flex flex-col gap-2">
+          <span class="text-[11px] font-medium text-stone">Add new menu item</span>
           <div class="flex gap-2">
             <div class="flex-1">
-              <SelectInput 
-                v-model="productToAddId"
-                :options="productOptions"
-                placeholder="Select product to add..."
-              />
+              <SelectInput v-model="productToAddId" :options="productOptions" placeholder="Select product to add..." />
             </div>
-            <button 
-              type="button" 
-              @click="addProductToEditList" 
-              class="px-4 bg-ink-deep text-white text-xs font-bold rounded-lg hover:bg-charcoal active:scale-95 cursor-pointer"
-            >
+            <button type="button" @click="addProductToEditList"
+              class="h-9 px-3.5 rounded-lg bg-ink-deep hover:bg-charcoal text-white text-xs font-medium select-none cursor-pointer transition-colors duration-150 shrink-0">
               Add
             </button>
           </div>
         </div>
 
-        <!-- Total Price -->
-        <div class="flex justify-between items-center border-t border-hairline-soft pt-4 text-xs">
-          <span class="text-charcoal font-bold">New Total Price:</span>
-          <span class="font-sans font-extrabold text-base text-ink-deep">{{ formatRupiah(editTotalPrice) }}</span>
+        <div class="flex justify-between items-center bg-surface-soft/70 rounded-lg px-3 py-2.5 text-xs">
+          <span class="text-steel">New total price</span>
+          <span class="text-[13px] font-semibold text-ink-deep">{{ formatRupiah(editTotalPrice) }}</span>
         </div>
       </div>
 
@@ -325,7 +278,13 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { ClipboardDocumentListIcon, ChevronDownIcon, PrinterIcon, PencilIcon } from '@heroicons/vue/24/outline';
+import {
+  ClipboardDocumentListIcon,
+  ArrowPathIcon,
+  FunnelIcon,
+  PrinterIcon,
+  PencilIcon,
+} from '@heroicons/vue/24/outline';
 import AdminLayout from '../../../Layouts/AdminLayout.vue';
 import Modal from '../../../Components/Modal.vue';
 import Button from '../../../Components/Button.vue';
@@ -551,9 +510,9 @@ const saveEditedItems = () => {
     alert('Please add at least one item.');
     return;
   }
-  
+
   isEditingSubmitting.value = true;
-  
+
   const payload = {
     items: editItems.value.map(item => ({
       product_id: item.product_id,

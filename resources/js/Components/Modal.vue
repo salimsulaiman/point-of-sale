@@ -1,58 +1,36 @@
 <template>
   <Teleport to="body">
-    <!-- Backdrop Transition -->
-    <Transition
-      enter-active-class="transition-opacity ease-out duration-250"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="transition-opacity ease-in duration-200"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
-      <div 
-        v-if="show" 
-        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50" 
-        @click="closeOnBackdrop && close()"
-      ></div>
+    <Transition enter-active-class="transition-opacity ease-out duration-200" enter-from-class="opacity-0"
+      enter-to-class="opacity-100" leave-active-class="transition-opacity ease-in duration-150"
+      leave-from-class="opacity-100" leave-to-class="opacity-0">
+      <div v-if="show" class="fixed inset-0 bg-ink-deep/30 backdrop-blur-[2px] z-50"
+        @click="closeOnBackdrop && close()"></div>
     </Transition>
-    
-    <!-- Modal Panel Transition -->
-    <Transition
-      enter-active-class="transition-all ease-out duration-300"
-      enter-from-class="opacity-0 translate-y-4 scale-95"
-      enter-to-class="opacity-100 translate-y-0 scale-100"
-      leave-active-class="transition-all ease-in duration-200"
-      leave-from-class="opacity-100 translate-y-0 scale-100"
-      leave-to-class="opacity-0 translate-y-4 scale-95"
-    >
+
+    <Transition enter-active-class="transition-all ease-out duration-200"
+      enter-from-class="opacity-0 translate-y-2 scale-[0.98]" enter-to-class="opacity-100 translate-y-0 scale-100"
+      leave-active-class="transition-all ease-in duration-150" leave-from-class="opacity-100 translate-y-0 scale-100"
+      leave-to-class="opacity-0 translate-y-2 scale-[0.98]">
       <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
-        <div 
-          class="relative w-full bg-white rounded-xl shadow-xl border border-hairline-soft overflow-hidden flex flex-col pointer-events-auto"
-          :class="maxWidthClass[maxWidth]"
-        >
-          <!-- Header -->
-          <div class="flex items-center justify-between px-6 py-5 border-b border-hairline-soft bg-white">
-            <h3 class="font-sans font-bold text-lg text-ink-deep leading-tight">
+        <div
+          class="relative w-full bg-white rounded-2xl shadow-xl shadow-ink-deep/10 overflow-hidden flex flex-col pointer-events-auto"
+          :class="maxWidthClass[maxWidth]">
+          <div class="flex items-center justify-between gap-3 px-5 pt-4 pb-3 bg-white">
+            <h3 class="text-sm font-semibold text-ink-deep leading-tight tracking-tight">
               <slot name="title" />
             </h3>
-            <button 
-              v-if="showClose" 
-              class="text-stone hover:text-ink transition-colors p-1 rounded-full hover:bg-surface-soft active:bg-surface-soft select-none cursor-pointer"
-              @click="close"
-            >
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+            <button v-if="showClose"
+              class="h-7 w-7 shrink-0 flex items-center justify-center text-steel hover:text-ink-deep rounded-md hover:bg-surface-soft active:bg-surface-soft select-none cursor-pointer transition-colors duration-150"
+              @click="close">
+              <XMarkIcon class="h-4 w-4 stroke-[1.5]" />
             </button>
           </div>
-          
-          <!-- Body -->
-          <div class="flex-1 px-6 py-5 overflow-y-auto max-h-[70vh]">
+
+          <div class="flex-1 px-5 py-3 overflow-y-auto max-h-[70vh]">
             <slot />
           </div>
-          
-          <!-- Footer -->
-          <div v-if="$slots.footer" class="flex justify-end gap-3 px-6 py-4 border-t border-hairline-soft bg-surface-soft/40">
+
+          <div v-if="$slots.footer" class="flex justify-end gap-2 px-5 py-3 mt-1 bg-surface-soft/70">
             <slot name="footer" />
           </div>
         </div>
@@ -62,7 +40,8 @@
 </template>
 
 <script setup>
-import { onMounted ,onUnmounted, watch } from 'vue';
+import { onMounted, onUnmounted, watch } from 'vue';
+import { XMarkIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
   show: {
